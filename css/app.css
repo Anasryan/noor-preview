@@ -943,10 +943,10 @@ body.dark .hero-name{color:var(--ink)}
 .v-head h2{font-size:22px;font-weight:900;margin:0}
 .v-cap{color:var(--muted);font-size:13px}
 .t11{font-size:11px;line-height:1.55}.t13{font-size:13px;line-height:1.5}
-.v-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.v-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
 .v-scroll.fit{overflow:hidden}
 .v-scroll::-webkit-scrollbar{display:none}
-.v-inner{position:relative;overflow:hidden;background-size:cover;background-position:center center;background-repeat:no-repeat}
+.v-inner{position:relative;overflow:hidden;transform-origin:0 0;backface-visibility:hidden;background-size:cover;background-position:center center;background-repeat:no-repeat}
 .v-plate{position:absolute;left:0;display:block;pointer-events:none}
 .v-plot{position:absolute;pointer-events:none}
 .v-plot .mosque{width:100%;height:auto;display:block}

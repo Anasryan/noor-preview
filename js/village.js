@@ -196,3 +196,116 @@ export function focusChild(root, id, reveal) {
   setTimeout(() => kid.classList.remove('v-focus'), 1700);
   return { inside: inside, dx: dx, scrollLeft: Math.round(sc.scrollLeft) };
 }
+
+/* ===== زووم المشهد بالصوابع =====
+   من ١× لـ٣×، والسحب بالصابع يحرّك المشهد وانت مكبّر، ودبل تاتش يرجّع للمقاس الأصلي.
+   عند ١× كل حاجة زي ما هي بالظبط: المقاسات والفقاعات والسحب الأفقي للصف. */
+const ZMAX = 3;
+export function bindZoom(root) {
+  const sc = root.querySelector('.v-scroll');
+  const inner = root.querySelector('.v-inner');
+  if (!sc || !inner || sc.dataset.vz) return;
+  sc.dataset.vz = '1';
+
+  let z = 1, tx = 0, ty = 0, baseX = 0, baseY = 0;
+  let startDist = 0, startZ = 1, startTx = 0, startTy = 0, startMid = null, startPt = null;
+  let dragging = false, moved = 0, lastTap = 0;
+
+  const cw = () => sc.clientWidth, ch = () => sc.clientHeight;
+  const iw = () => inner.offsetWidth, ih = () => inner.offsetHeight;
+  function base() {
+    const a = inner.getBoundingClientRect(), b = sc.getBoundingClientRect();
+    return { x: a.left - b.left, y: a.top - b.top };
+  }
+  function clampPan() {
+    tx = Math.min(-baseX, Math.max(cw() - z * iw() - baseX, tx));
+    ty = Math.min(-baseY, Math.max(ch() - z * ih() - baseY, ty));
+  }
+  function paint() {
+    if (z <= 1.001) { z = 1; tx = 0; ty = 0; inner.style.transform = ''; sc.style.touchAction = ''; return; }
+    inner.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) scale(' + z.toFixed(3) + ')';
+    sc.style.touchAction = 'none';
+  }
+  function shiftScroll(d) {
+    if (!d || Math.abs(d) < 1) return;
+    const before = sc.scrollLeft;
+    sc.scrollLeft = before + d;
+    if (Math.abs(sc.scrollLeft - before) < 0.5) sc.scrollLeft = before - d;
+  }
+  function reset() {
+    if (z === 1) return;
+    // نرجّع المقاس ونفضل واقفين على نفس المكان اللي في نص الشاشة
+    const pcx = (cw() / 2 - baseX - tx) / z;
+    const want = cw() / 2 - pcx;
+    z = 1; tx = 0; ty = 0;
+    inner.style.transform = ''; sc.style.touchAction = '';
+    shiftScroll(want - baseX);
+    baseX = base().x;
+  }
+
+  const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  const mid = (a, b) => {
+    const r = sc.getBoundingClientRect();
+    return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+  };
+
+  sc.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      if (z === 1) { const b = base(); baseX = b.x; baseY = b.y; }
+      startDist = dist(e.touches[0], e.touches[1]);
+      startZ = z; startTx = tx; startTy = ty;
+      startMid = mid(e.touches[0], e.touches[1]);
+      dragging = false;
+    } else if (e.touches.length === 1) {
+      moved = 0;
+      if (z > 1) {
+        e.preventDefault();
+        dragging = true;
+        startPt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        startTx = tx; startTy = ty;
+      }
+    }
+  }, { passive: false });
+
+  sc.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && startDist) {
+      e.preventDefault();
+      const d = dist(e.touches[0], e.touches[1]);
+      const m = mid(e.touches[0], e.touches[1]);
+      const px = (startMid.x - baseX - startTx) / startZ;
+      const py = (startMid.y - baseY - startTy) / startZ;
+      z = Math.max(1, Math.min(ZMAX, startZ * d / startDist));
+      tx = m.x - baseX - z * px;
+      ty = m.y - baseY - z * py;
+      clampPan(); paint();
+      moved = 99;
+    } else if (e.touches.length === 1 && dragging && z > 1) {
+      e.preventDefault();
+      tx = startTx + (e.touches[0].clientX - startPt.x);
+      ty = startTy + (e.touches[0].clientY - startPt.y);
+      clampPan(); paint();
+      moved = 99;
+    }
+  }, { passive: false });
+
+  sc.addEventListener('touchend', e => {
+    if (e.touches.length < 2) startDist = 0;
+    if (e.touches.length === 1 && z > 1) {
+      dragging = true;
+      startPt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      startTx = tx; startTy = ty;
+      return;
+    }
+    if (e.touches.length) return;
+    dragging = false;
+    if (z > 1 && z <= 1.02) { reset(); return; }
+    const now = Date.now();
+    if (moved < 8) {
+      if (now - lastTap < 330) { reset(); lastTap = 0; }
+      else lastTap = now;
+    }
+  });
+
+  sc.addEventListener('dblclick', e => { e.preventDefault(); reset(); });
+}

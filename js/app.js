@@ -231,6 +231,7 @@ async function dashboard() {
   const backToVillage = sessionStorage.getItem('noor-back-village') === '1';
   if (backToVillage) sessionStorage.removeItem('noor-back-village');
   VIL.focusChild(app, sessionStorage.getItem('noor-last-child'), backToVillage);
+  VIL.bindZoom(app);
   app.querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => {
       try { sessionStorage.setItem('noor-last-child', el.dataset.id); sessionStorage.setItem('noor-back-village', '1'); } catch (e) {}
