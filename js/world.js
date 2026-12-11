@@ -164,13 +164,13 @@ export function mosqueSvg(s) {
   </g>
 
   <g id="dome" transform="translate(400 ${domeLift}) scale(${domeScale.toFixed(3)}) translate(-400 0)">
-    <path d="M 244 282 Q 400 74 556 282 Z" fill="url(#domeA)"/>
-    <path d="M 268 282 Q 400 112 532 282 Z" fill="#2A7F6E" opacity=".22"/>
-    <path d="M 470 282 Q 520 160 556 282 Z" fill="url(#rimR)" opacity=".5"/>
-    <path d="M 244 282 Q 400 74 556 282" fill="none" stroke="#FFE3A8" stroke-opacity=".35" stroke-width="2"/>
+    <path d="M 244 282 A 156 208 0 0 1 556 282 Z" fill="url(#domeA)"/>
+    <path d="M 268 282 A 132 176 0 0 1 532 282 Z" fill="#2A7F6E" opacity=".20"/>
+    <path d="M 244 282 A 156 208 0 0 1 556 282" fill="none" stroke="url(#rimR)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 300 150 A 156 208 0 0 1 470 118" fill="none" stroke="#FFE3A8" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
     <rect x="238" y="276" width="324" height="11" rx="5" fill="url(#stoneB)"/>
-    <rect x="397" y="58" width="5" height="26" rx="2" fill="url(#goldA)"/>
-    <circle id="dome-crescent" cx="400" cy="52" r="11" fill="url(#goldA)"/>
+    <rect x="398" y="44" width="4" height="32" rx="2" fill="url(#goldA)"/>
+    <path id="dome-crescent" d="M400 18a12 12 0 1 0 0 24 9.5 9.5 0 1 1 0-24z" fill="url(#goldA)"/>
   </g>
 
   <g id="minaret-right">
