@@ -930,6 +930,11 @@ body.dark .hero-name{color:var(--ink)}
 .v-plot{position:absolute;pointer-events:none}
 .v-plot .mosque{width:100%;height:auto;display:block}
 .v-crown{position:absolute;filter:drop-shadow(0 3px 6px rgba(90,60,10,.45));transition:opacity .25s}
+.v-crown.v-num{border-radius:50%;display:grid;place-items:center;font-weight:900;color:#33280F;
+  background:linear-gradient(180deg,#FBFDFF,#C2CBD6 62%,#98A4B2);
+  box-shadow:0 3px 8px rgba(30,40,50,.45),inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1.5px rgba(255,255,255,.55)}
+.v-crown.v-num[data-medal="bronze"]{background:linear-gradient(180deg,#FBE3C4,#D29A5E 62%,#A96F36);
+  box-shadow:0 3px 8px rgba(70,40,10,.45),inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1.5px rgba(255,246,232,.5)}
 .v-kid{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
 .v-av{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--ivory-50);
   box-shadow:0 3px 10px rgba(60,40,10,.40),0 0 0 3px rgba(255,251,240,.9);display:block}

@@ -58,13 +58,19 @@ export function villageHtml(rows, mode) {
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
     const crown = Math.round(Math.min(34, Math.max(22, canvas * 0.16)));
-    const lead = mode !== 'hidden' && r.place === 1 && scoreOf(r.w) > 0;
+    // الأول تاج، والتاني فضي، والتالت برونزي — ولو حد متعادل في الأول بياخد تاج زي صاحبه
+    const has = mode !== 'hidden' && scoreOf(r.w) > 0;
+    const badge = !has ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
+    const lead = badge === 'crown';
+    const num = Math.round(Math.min(30, Math.max(20, canvas * 0.15)));
     const av = Math.round(Math.min(56, Math.max(32, step * 0.42)));
     const kw = Math.round(Math.min(120, Math.max(64, step * 1.02)));
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, cx + canvas * 0.14));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
         mosqueSvg(st) +
-        (lead ? '<span class="v-crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>' : '') +
+        (badge ? (badge === 'crown'
+          ? '<span class="v-crown" data-medal="crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>'
+          : '<span class="v-crown v-num" data-medal="' + badge + '" style="top:0;left:0;opacity:0;width:' + num + 'px;height:' + num + 'px;font-size:' + Math.round(num * 0.58) + 'px">' + (badge === 'silver' ? 2 : 3) + '</span>') : '') +
       '</div>' +
       '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
         '<span class="v-av" style="width:' + av + 'px;height:' + av + 'px">' + avatarSvg(r.c.avatar, r.c.color, av, r.c.name) + '</span>' +
@@ -94,20 +100,19 @@ function scoreChip(r, mode) {
 // التاج بيتحط بعد الرسم على القبة نفسها: بنقيس الزعرفة في الـ svg ونقعد التاج عليها،
 // عشان يبقى قاعد عليها في أي مقاس وفي العرضين.
 export function placeCrowns(root) {
-  const inner = root.querySelector('.v-inner');
-  const plot = root.querySelector('.v-plot.lead');
-  if (!inner || !plot) return;
-  const crown = plot.querySelector('.v-crown');
-  const dome = plot.querySelector('#dome');
-  if (!crown || !dome) return;
-  const pb = plot.getBoundingClientRect();
-  const db = dome.getBoundingClientRect();
-  const cb = crown.getBoundingClientRect();
-  const cx = db.left - pb.left + db.width / 2;
-  const top = db.top - pb.top - cb.height + Math.max(3, Math.round(db.height * 0.08));
-  crown.style.left = Math.round(cx - cb.width / 2) + 'px';
-  crown.style.top = Math.round(top) + 'px';
-  crown.style.opacity = '1';
+  root.querySelectorAll('.v-plot').forEach(plot => {
+    const badge = plot.querySelector('.v-crown');
+    const dome = plot.querySelector('#dome');
+    if (!badge || !dome) return;
+    const pb = plot.getBoundingClientRect();
+    const db = dome.getBoundingClientRect();
+    const cb = badge.getBoundingClientRect();
+    const cx = db.left - pb.left + db.width / 2;
+    const top = db.top - pb.top - cb.height + Math.max(3, Math.round(db.height * 0.08));
+    badge.style.left = Math.round(cx - cb.width / 2) + 'px';
+    badge.style.top = Math.round(top) + 'px';
+    badge.style.opacity = '1';
+  });
 }
 
 export function kidRowHtml(r, mode) {
