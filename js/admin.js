@@ -87,7 +87,7 @@ export async function teacherScreen(r) {
     '<div style="font-weight:800;font-size:18px">' + UI.esc(r.c.name) + '</div>' +
     '<div class="hint">' + (r.newA ? C.surahName(r.newA.from.s) + ' ' + C.num(r.newA.from.a) + '—' + C.num(r.newA.to.a) : 'مفيش حفظ محدد') + (r.ev ? ' • ' + C.GRADES[r.ev.grade].label : '') + '</div>' +
     '</div>' +
-    '<span class="chip ' + (r.done === 3 ? 'on' : '') + '">' + C.num(r.done) + '/٣</span>' +
+    '<span class="chip ' + (r.done === 3 ? 'on' : '') + '">' + C.num(r.done) + '/' + C.num(3) + '</span>' +
     '</div>' +
     '<div class="btn-row" style="margin-top:10px">' +
     '<button class="btn sm" data-plan="' + r.c.id + '">حدد الحفظ</button>' +
@@ -114,7 +114,7 @@ function planSheet(c, today) {
     body:
       '<label class="field"><span>الصفحة الجديدة</span><input class="input" type="number" min="1" max="604" data-page placeholder="مثال: ٥٨"></label>' +
       '<label class="field"><span>ومراجعة كام صفحة وراها</span><input class="input" type="number" min="0" max="20" value="0" data-rc></label>' +
-      '<label class="field"><span>واجب (اختياري)</span><input class="input" data-note placeholder="مثال: اسمعها ٣ مرات"></label>' +
+      '<label class="field"><span>واجب (اختياري)</span><input class="input" data-note placeholder="مثال: اسمعها 3 مرات"></label>' +
       '<p class="hint" style="margin-top:6px">التلميذ بيعلم على اللي عمله. اللي مايعملوش بيتنقل لوحده لبكرة.</p>',
     buttons: [
       { label: 'إلغاء', cls: 'ghost' },
