@@ -956,7 +956,7 @@ body.dark .hero-name{color:var(--ink)}
   box-shadow:0 3px 8px rgba(30,40,50,.45),inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1.5px rgba(255,255,255,.55)}
 .v-crown.v-num[data-medal="bronze"]{background:linear-gradient(180deg,#FBE3C4,#D29A5E 62%,#A96F36);
   box-shadow:0 3px 8px rgba(70,40,10,.45),inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1.5px rgba(255,246,232,.5)}
-.v-kid{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse;align-items:center;gap:3px;pointer-events:none}
+.v-kid{position:absolute;z-index:4;transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse;align-items:center;gap:3px;pointer-events:none}
 .v-av{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--ivory-50);
   box-shadow:0 3px 10px rgba(60,40,10,.40),0 0 0 3px rgba(255,251,240,.9);display:block}
 .v-name{font-weight:800;color:#2C2110;background:rgba(255,250,240,.95);
@@ -994,8 +994,15 @@ body.dark .v-hint{background:rgba(0,0,0,.45)}
   animation:vFocus 1.7s ease-out 1 both}
 @keyframes vFocus{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.v-figwrap.v-focus::after{animation:none;opacity:.55}}
-.v-figwrap{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:2;
+.v-figwrap{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:3;
   filter:drop-shadow(0 4px 6px rgba(40,25,8,.35))}
+/* ظل خفيف تحت رجلين الطفل عشان يبان واقف في المقدمة على البلاطة */
+.v-figwrap::before{content:'';position:absolute;left:50%;bottom:-2px;width:150%;height:11%;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(38,24,8,.34),rgba(38,24,8,0) 72%);pointer-events:none}
+/* الطفل حاد ومشبع، والخلفية وراه أهدى شوية فيبان قدامها */
+.v-figwrap img.fig-img{filter:saturate(1.08) contrast(1.06)}
+.v-inner::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,246,228,.10),rgba(255,240,214,.05))}
 .fig{display:block;overflow:visible}
 .fig .fig-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:figBreathe 4.6s ease-in-out infinite}
 .fig .fig-head{transform-box:fill-box;transform-origin:50% 92%;animation:figSway 6.4s ease-in-out infinite}

@@ -77,28 +77,30 @@ export function villageHtml(rows, mode) {
     // فطول الطفل = 307 × نسبة تغطية البلاطة. كده الطفل بيفضل بنفس نسبة الباب
     // سواء المشهد كله على الشاشة أو بيتسحب، ومش بيصغر لوحده لما الصف يزحم.
     // سقف ١٣٠px: لما القرية تتسحب البلاطة بتتغطى أوسع فبتزوم، والطفل ما يكبرش معاها
-    // الطفل لازم يبان أصغر من العمارة: طوله ~٥٥% من ارتفاع القبة اللي واقف قدامها.
-    // ارتفاع القبة من نفس الـ svg اللي بيتعرض (١٩٠ من ٥٠٠ في الـ viewBox)، فالنسبة
-    // بتفضل صح مهما كان مقاس المشهد أو السحب.
+    // الطفل بمقاس مقروء عند ١× (٧٠–٨٥px)، والقبة بتكبر معاه فيبقى واقف قدام
+    // العمارة مش جنبها. المقاس مربوط بحجم القبة المعروضة عشان يفضل ثابت مهما
+    // كان عدد الأطفال أو السحب.
     const svgH = canvas * (500 / 800);
     const domeH = svgH * (190 / 500) * (1 + Math.min(0.22, st.surahs * 0.006));
-    const fh = Math.round(Math.max(22, Math.min(46, domeH * 0.55)));
+    const fh = Math.round(Math.max(70, Math.min(85, domeH * 1.62)));
     const fw = Math.round(fh * FIG_RATIO);
     // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
     // فقاعة الاسم بتتقاس من طول الطفل نفسه (نسبة ثابتة)، عشان ما تبقاش أكبر منه في الصفوف الزحمة
     const fs = Math.round(Math.min(10, Math.max(8, fh * 0.30)));
     const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
+    // رجلين الطفل تحت قاعدة الحيطة، في المقدمة: خط الأرض بتاعه أوطى من قاعدة المسجد
+    const plotBottom = top + canvas * 0.625;
+    const kidGround = Math.min(H - 4, Math.round(plotBottom + 12));
     const figX = cx + canvas * 0.26;
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
         mosqueSvg(st) +
       '</div>' +
-      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - fh - 2) + 'px;width:' + kw + 'px;gap:' + Math.max(1, Math.round(fs * 0.35)) + 'px">' +
+      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(kidGround - fh - 2) + 'px;width:' + kw + 'px;gap:' + Math.max(1, Math.round(fs * 0.35)) + 'px">' +
         '<span class="v-name" style="font-size:' + fs + 'px;padding:' + Math.max(0, Math.round(fs * 0.10)) + 'px ' + Math.round(fs * 0.42) + 'px;border-radius:' + Math.round(fs * 1.0) + 'px">' +
           medalInline(badge, fs) + '<i class="v-nm">' + esc(shortName(r.c.name)) + '</i></span>' +
-        scoreChip(r, mode, fs, crowded || fh < 60) +
       '</div>' +
-      '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(GROUND - fh) + 'px;width:' + fw + 'px;height:' + fh + 'px">' +
+      '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(kidGround - fh) + 'px;width:' + fw + 'px;height:' + fh + 'px">' +
         (FIG_FALLBACK ? figureSvg(r.c.gender === 'girl' ? 'girl' : 'boy', fw, esc(r.c.id)) : figureImg(r.c, fh)) +
       '</div>';
   }).join('');
