@@ -458,7 +458,14 @@ async function exportCSV() {
     const ev = (await C.evalsFor(c.id)).find(x => x.date === today);
     rows.push([c.name, c.age, c.points || 0, ck.newDone ? 'نعم' : 'لا', ck.reviewDone ? 'نعم' : 'لا', ck.homeworkDone ? 'نعم' : 'لا', ev ? C.GRADES[ev.grade].label : '—']);
   }
-  const csv = '\ufeff' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+  // اسم بيبدأ بـ = أو + أو - أو @ بيتفسّر كمعادلة لما الجدول يتفتح في إكسل،
+  // فبنحطه كنص: بنسبق الخلية بفاصلة عليا.
+  const cell = x => {
+    let v = String(x == null ? '' : x);
+    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+    return '"' + v.replace(/"/g, '""') + '"';
+  };
+  const csv = '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\n');
   download('noor-report-' + today + '.csv', csv, 'text/csv;charset=utf-8');
   UI.toast('اتعمل التقرير');
 }

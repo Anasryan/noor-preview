@@ -195,7 +195,8 @@ async function dashboard() {
     rows.push({ c, ck, w, streak, due: due.length, doneCount: childStatus(c, ck) });
   }
   if (mode === 'grades') rows.sort((a, b) => (b.doneCount - a.doneCount) || (VIL.scoreOf(b.w) - VIL.scoreOf(a.w)));
-  else if (mode !== 'hidden') rows.sort((a, b) => VIL.scoreOf(b.w) - VIL.scoreOf(a.w));
+  else if (mode === 'hidden') rows.sort((a, b) => String(a.c.name).localeCompare(String(b.c.name), 'ar'));
+  else rows.sort((a, b) => VIL.scoreOf(b.w) - VIL.scoreOf(a.w));
   rows.forEach((r, i) => { r.rank = i; });
 
   app.innerHTML = UI.topbar({

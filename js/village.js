@@ -16,6 +16,13 @@ const H = 340;              // ارتفاع المشهد
 const PLATE_GROUND = 505;   // خط الأرض في صورة الخلفية (من ٩٠٠)
 const FIT_MAX = 6;          // لحد كام طفل المشهد بيوسعهم من غير سحب
 
+const NEUTRAL = { surahs: 0, recitations: 0, reviews: 0, juz: 0, deeds: 0, khatm: false, stones: 0, windows: 0, lanterns: 0 };
+
+function esc(t) {
+  return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 export function scoreOf(w) {
   return w.surahs * 100 + w.recitations + w.reviews;
 }
@@ -32,9 +39,11 @@ export function villageHtml(rows, mode) {
   const plateTop = (H - 900 * scale) / 2;
   const GROUND = plateTop + PLATE_GROUND * scale;
 
+  const hidden = mode === 'hidden';
   const plots = rows.map((r, i) => {
-    const grow = Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
-    const canvas = Math.min(400, Math.max(92, step * (1.05 + 0.95 * grow)));
+    const st = hidden ? NEUTRAL : r.w;
+    const grow = hidden ? 0 : Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
+    const canvas = Math.min(400, Math.max(92, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
     const cx = W - PAD - i * step - step / 2;
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
@@ -44,19 +53,19 @@ export function villageHtml(rows, mode) {
     const kw = Math.round(Math.min(120, Math.max(64, step * 1.02)));
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, cx + canvas * 0.14));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
-        mosqueSvg(r.w) +
+        mosqueSvg(st) +
         (lead ? '<span class="v-crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>' : '') +
       '</div>' +
       '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
         '<span class="v-av" style="width:' + av + 'px;height:' + av + 'px">' + avatarSvg(r.c.avatar, r.c.color, av, r.c.name) + '</span>' +
-        '<span class="v-name">' + r.c.name + '</span>' +
+        '<span class="v-name">' + esc(r.c.name) + '</span>' +
         scoreChip(r, mode) +
       '</div>';
   }).join('');
 
   return '<div class="v-wrap">' +
     '<div class="v-head"><h2>القرية</h2>' +
-      '<span class="v-cap">' + (mode === 'hidden' ? 'كل واحد في مكانه' : 'الترتيب على الشغل المتأكد') + '</span></div>' +
+      '<span class="v-cap">' + (hidden ? 'كل واحد في مكانه' : 'الترتيب على الشغل المتأكد') + '</span></div>' +
     '<div class="v-scroll' + (scroll ? '' : ' fit') + '"><div class="v-inner" style="width:' + Math.round(W) + 'px;height:' + H + 'px;background-image:url(' + PLATE + ')">' +
       '' +
       plots +
@@ -92,16 +101,24 @@ export function placeCrowns(root) {
 }
 
 export function kidRowHtml(r, mode) {
+  // في وضع «مخفي» القايمة المشتركة مبتقارنش حد بحد: اسم بس، من غير أرقام ولا ترتيب
+  if (mode === 'hidden') {
+    return '<button class="vrow" data-id="' + esc(r.c.id) + '">' +
+      '<span class="vrow-av">' + avatarSvg(r.c.avatar, r.c.color, 44, r.c.name) + '</span>' +
+      '<span class="vrow-t"><b>' + esc(r.c.name) + '</b></span>' +
+      '<span class="vrow-go">‹</span>' +
+    '</button>';
+  }
   const bits = [];
   bits.push(r.w.surahs + ' سورة');
   if (r.w.reviews) bits.push(r.w.reviews + ' مراجعة');
   if (r.due) bits.push('مستني ' + r.due + ' مراجعة');
   if (r.streak > 1) bits.push(r.streak + ' يوم متواصل');
-  const rank = mode === 'hidden' ? '' : '<span class="v-rank">' + (r.rank + 1) + '</span>';
-  return '<button class="vrow" data-id="' + r.c.id + '">' +
+  const rank = '<span class="v-rank">' + (r.rank + 1) + '</span>';
+  return '<button class="vrow" data-id="' + esc(r.c.id) + '">' +
     rank +
     '<span class="vrow-av">' + avatarSvg(r.c.avatar, r.c.color, 44, r.c.name) + '</span>' +
-    '<span class="vrow-t"><b>' + r.c.name + '</b><span>' + bits.join(' • ') + '</span></span>' +
-    '<span class="vrow-go">' + '‹' + '</span>' +
+    '<span class="vrow-t"><b>' + esc(r.c.name) + '</b><span>' + esc(bits.join(' • ')) + '</span></span>' +
+    '<span class="vrow-go">‹</span>' +
   '</button>';
 }
