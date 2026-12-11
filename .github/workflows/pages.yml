@@ -22,10 +22,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Quran data and fonts from public sources
+        run: node tools/build-data.mjs .
+      - name: Assemble site
         run: |
           mkdir -p _site
-          for z in $(ls -tr *app*.zip 2>/dev/null); do echo "unpacking $z"; unzip -o -q "$z" -d _site; done
+          cp -r index.html manifest.webmanifest sw.js icon.svg css js data fonts _site/
           ls _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

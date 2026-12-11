@@ -1,0 +1,13 @@
+{
+  "appId": "com.noor.hifz",
+  "appName": "نور",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FDF7EC"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

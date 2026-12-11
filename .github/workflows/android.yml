@@ -13,36 +13,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Unpack project files
+      - name: Assemble web app
         run: |
-          unzip -o -q 2-project.zip -d .
-          ls
+          rm -rf www && mkdir -p www
+          cp -r index.html manifest.webmanifest sw.js icon.svg css js www/
+          node tools/build-data.mjs www
 
       - name: Read version
         id: v
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
           echo "sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Unpack web app
-        run: |
-          rm -rf www && mkdir -p www
-          for z in $(ls -tr *app*.zip 2>/dev/null); do echo "unpacking $z"; unzip -o -q "$z" -d www; done
-          ls www
 
       - name: Add Android platform
         run: |
@@ -107,8 +99,5 @@ jobs:
         with:
           tag_name: apk-${{ github.run_number }}
           name: نور ${{ steps.v.outputs.version }} (${{ steps.v.outputs.sha }})
-          body: |
-            APK جاهز للتثبيت على التابلت.
-            الإصدار: ${{ steps.v.outputs.version }} — الكوميت: ${{ steps.v.outputs.sha }}
           files: ${{ steps.apk.outputs.name }}
           make_latest: true

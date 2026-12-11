@@ -1,0 +1,16 @@
+{
+  "name": "نور - رحلة الحفظ",
+  "short_name": "نور",
+  "description": "حفظ وتسميع القرآن للأطفال — أوفلاين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FDF7EC",
+  "theme_color": "#12836B",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
