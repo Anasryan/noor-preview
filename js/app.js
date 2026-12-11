@@ -8,6 +8,7 @@ import * as L from './learn.js';
 import { avatarSvg, badgeSvg, KIDS } from './avatars.js';
 import { sceneSvg, sceneWideSvg, worldStage } from './scene.js';
 import { worldState } from './world.js';
+import * as VIL from './village.js';
 import * as W from './wird.js';
 import { wirdRoad } from './path.js';
 import * as V from './voice.js';
@@ -187,31 +188,15 @@ function childStatus(c, checkin) {
 
 async function dashboard() {
   const kids = C.S.children.slice();
-  const mode = C.S.settings.leaderboard;
+  const mode = C.S.settings.leaderboard || 'numbers';
   const rows = [];
   for (const c of kids) {
-    const ck = await C.getCheckin(c.id);
-    const due = await C.dueReview(c.id);
-    rows.push({ c, ck, doneCount: childStatus(c, ck), due: due.length, badge: C.badgeFor(c.points || 0), streak: await C.streakOf(c.id) });
+    const [ck, due, w, streak] = await Promise.all([C.getCheckin(c.id), C.dueReview(c.id), worldState(c.id), C.streakOf(c.id)]);
+    rows.push({ c, ck, w, streak, due: due.length, doneCount: childStatus(c, ck) });
   }
-  if (mode === 'numbers') rows.sort((a, b) => (b.c.points || 0) - (a.c.points || 0));
-  else if (mode === 'grades') rows.sort((a, b) => (b.doneCount - a.doneCount) || ((b.c.points || 0) - (a.c.points || 0)));
-
-  const cards = rows.map((r, i) => {
-    const rank = mode === 'hidden' ? '' :
-      '<div class="pill ' + (i < 3 ? '' : 'gray') + '" style="position:absolute;top:14px;left:14px">' +
-      (mode === 'numbers' ? (i < 3 ? badgeSvg(['crown', 'medal', 'medal'][i], 16) : '#' + C.num(i + 1)) : C.num(r.doneCount) + ' من ٣') + '</div>';
-    return '<div class="child-card" data-id="' + r.c.id + '">' +
-      '<div class="ribbon" style="background:' + r.c.color + '"></div>' + rank +
-      '<div class="avatar">' + avatarSvg(r.c.avatar, r.c.color, 62, r.c.name) + '</div>' +
-      '<div class="name">' + UI.esc(r.c.name) + '</div>' +
-      '<div class="meta">' + C.num(r.c.age) + ' سنة</div>' +
-      '<div class="pill-row">' +
-      '<span class="pill">' + badgeSvg(r.badge.icon, 18) + ' ' + C.num(r.c.points || 0) + ' نقطة</span>' +
-      (r.streak > 1 ? '<span class="pill green">' + C.num(r.streak) + ' يوم متواصل</span>' : '') +
-      (r.due ? '<span class="pill sky">مراجعة ' + C.num(r.due) + '</span>' : '') +
-      '</div></div>';
-  }).join('');
+  if (mode === 'grades') rows.sort((a, b) => (b.doneCount - a.doneCount) || (VIL.scoreOf(b.w) - VIL.scoreOf(a.w)));
+  else if (mode !== 'hidden') rows.sort((a, b) => VIL.scoreOf(b.w) - VIL.scoreOf(a.w));
+  rows.forEach((r, i) => { r.rank = i; });
 
   app.innerHTML = UI.topbar({
     title: 'نور — رحلة الحفظ',
@@ -221,13 +206,13 @@ async function dashboard() {
       '<button class="icon-btn" data-set title="الإعدادات" aria-label="الإعدادات">' + UI.icon('gear') + '</button>'
     ]
   }) +
-  '<div class="wrap">' +
-    (kids.length
-      ? '<h2 class="section-title">أطفالنا</h2><div class="grid children">' + cards + '</div>'
-      : '<div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>لسه مفيش أطفال</h2><p class="sub">ادخل بحساب المعلم وأضف أول طفل.</p><div style="height:14px"></div><button class="btn" data-t>دخول المعلم</button></div>') +
-  '</div>';
+  (kids.length
+    ? VIL.villageHtml(rows, mode) +
+      '<div class="wrap narrow"><h2 class="section-title">كل طفل لوحده</h2><div class="vlist">' +
+        rows.map(r => VIL.kidRowHtml(r, mode)).join('') + '</div></div>'
+    : '<div class="wrap"><div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>لسه مفيش أطفال</h2><p class="sub">ادخل بحساب المعلم وأضف أول طفل.</p><div style="height:14px"></div><button class="btn" data-t>دخول المعلم</button></div></div>');
 
-  app.querySelectorAll('.child-card').forEach(el => {
+  app.querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => { location.hash = '#/child/' + el.dataset.id; });
   });
   app.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => UI.passwordModal('teacher', async p => {
