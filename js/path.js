@@ -1,7 +1,7 @@
 // الورد على شكل طريق: محطة لكل عنصر، والطريق بيتلوّن ورا الطفل لحد ما يوصل للمسجد.
 // نفس البيانات بالظبط (صفحة + نوع + حالة)، بس الرسم رحلة مش ليستة.
 // نسختين: طريق طويل نازل (شاشة واقفة) وطريق بالعرض (شاشة نايمة). CSS بيوري واحدة.
-import { arNum } from './core.js';
+import { num } from './core.js';
 import { avatarSvg } from './avatars.js';
 import { KINDS } from './wird.js';
 
@@ -101,14 +101,14 @@ function draw(items, { avatar, color, justDone } = {}, cfg) {
   const stations = items.map((it, i) => {
     const k = KINDS[it.kind] || KINDS.review;
     const state = it.done ? 'done' : i === curIdx ? 'cur' : 'next';
-    const label = it.page ? 'صفحة ' + arNum(it.page) : k.label;
+    const label = it.page ? 'صفحة ' + num(it.page) : k.label;
     const tick = '<svg class="tk" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
     const mark = `<svg class="bi" viewBox="0 0 24 24">${MARK[it.kind] || MARK.review}</svg>`;
     const badge = `<button class="badge k-${it.kind}${it.page ? '' : ' icon'}" data-toggle="${it.id}" aria-label="${label} — ${it.done ? 'خلصتها' : 'لسه'}">` +
-      mark + '<span class="num">' + (it.page ? arNum(it.page) : k.short) + '</span>' + (it.done ? tick : '') + '</button>';
+      mark + '<span class="num">' + (it.page ? num(it.page) : k.short) + '</span>' + (it.done ? tick : '') + '</button>';
     const face = state === 'cur' && avatar ? `<span class="face">${avatarSvg(avatar, color, 56)}</span>` : '';
     const go = it.page
-      ? `<button class="wgo" data-open-page="${it.page}" aria-label="افتح صفحة ${arNum(it.page)}">صفحة ${arNum(it.page)}</button>`
+      ? `<button class="wgo" data-open-page="${it.page}" aria-label="افتح صفحة ${num(it.page)}">صفحة ${num(it.page)}</button>`
       : '';
     const tag = it.carriedFrom
       ? '<span class="tag"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h11l-2 4 2 4H6"/></svg>' +

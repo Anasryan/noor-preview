@@ -131,12 +131,12 @@ export async function adabListScreen(c) {
   const adabs = adab.filter(x => x.type === 'adab');
   app.innerHTML = UI.topbar({ title: 'كل النوايا والآداب', back: true }) +
     '<div class="wrap">' +
-    '<div class="tabs"><button class="tab active" data-t="niyya">النوايا (' + C.arNum(niyyat.length) + ')</button><button class="tab" data-t="adab">الآداب (' + C.arNum(adabs.length) + ')</button></div>' +
+    '<div class="tabs"><button class="tab active" data-t="niyya">النوايا (' + C.num(niyyat.length) + ')</button><button class="tab" data-t="adab">الآداب (' + C.num(adabs.length) + ')</button></div>' +
     '<div data-list style="margin-top:14px"></div></div>';
   const list = app.querySelector('[data-list]');
   const draw = type => {
     list.innerHTML = (type === 'niyya' ? niyyat : adabs).map(x =>
-      '<div class="card" style="margin-bottom:10px"><div class="pill gray">' + C.arNum(x.no) + '</div>' +
+      '<div class="card" style="margin-bottom:10px"><div class="pill gray">' + C.num(x.no) + '</div>' +
       '<p style="font-size:17px;line-height:1.8;margin-top:8px">' + UI.esc(x.text) + '</p>' +
       (x.note ? '<p class="hint">' + UI.esc(x.note) + '</p>' : '') +
       '<p class="hint">المصدر: ' + UI.esc(x.source) + '</p></div>').join('');
@@ -160,7 +160,7 @@ export async function hadithOfDay(c) {
   app.innerHTML = UI.topbar({ title: 'حديث النهارده', back: true }) +
     '<div class="wrap narrow">' +
     '<div class="card">' +
-    '<div class="pill">الحديث ' + C.arNum(h.n) + ' من ' + C.arNum(list.length) + '</div>' +
+    '<div class="pill">الحديث ' + C.num(h.n) + ' من ' + C.num(list.length) + '</div>' +
     '<p style="font-size:19px;line-height:2.05;margin-top:10px">' + UI.esc(h.text) + '</p>' +
     (h.source ? '<p class="hint" style="border-top:1px solid var(--line);padding-top:10px;margin-top:12px">' + UI.esc(h.source) + '</p>' : '') +
     '</div>' +
@@ -185,12 +185,12 @@ export async function nawawiScreen(c) {
   const list = await loadNawawi();
   app.innerHTML = UI.topbar({ title: 'الأربعين النووية', back: true }) +
     '<div class="wrap narrow">' +
-    '<div class="card"><h2>' + C.arNum(list.length) + ' حديثًا قصيرة</h2><p class="sub">اقرأ الحديث، وبعدين امتحن نفسك.</p>' +
+    '<div class="card"><h2>' + C.num(list.length) + ' حديثًا قصيرة</h2><p class="sub">اقرأ الحديث، وبعدين امتحن نفسك.</p>' +
     '<div class="btn-row" style="margin-top:12px"><button class="btn" data-exam>امتحن نفسك</button></div></div>' +
     '<div style="margin-top:14px">' + list.map(h =>
       '<div class="card" data-open="' + h.n + '" style="cursor:pointer;margin-bottom:10px">' +
       '<div style="display:flex;gap:12px;align-items:flex-start">' +
-      '<span class="pill">' + C.arNum(h.n) + '</span>' +
+      '<span class="pill">' + C.num(h.n) + '</span>' +
       '<p style="flex:1;font-size:16px;line-height:1.8">' + UI.esc(h.text.slice(0, 110)) + '…</p></div></div>').join('') +
     '</div></div>';
   app.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => {
@@ -206,9 +206,9 @@ export async function nawawiDetailScreen(c, n) {
     app.innerHTML = UI.topbar({ title: 'الأربعين النووية', back: true }) + '<div class="wrap"><div class="empty"><div class="big">📖</div><h2>الحديث مش موجود</h2></div></div>';
     return;
   }
-  app.innerHTML = UI.topbar({ title: 'الحديث ' + C.arNum(h.n), back: true }) +
+  app.innerHTML = UI.topbar({ title: 'الحديث ' + C.num(h.n), back: true }) +
     '<div class="wrap narrow">' +
-    '<div class="card"><div class="pill">الحديث ' + C.arNum(h.n) + '</div>' +
+    '<div class="card"><div class="pill">الحديث ' + C.num(h.n) + '</div>' +
     '<p style="font-size:19px;line-height:2.05;margin-top:10px">' + UI.esc(h.text) + '</p>' +
     (h.source ? '<p class="hint" style="border-top:1px solid var(--line);padding-top:10px;margin-top:12px">' + UI.esc(h.source) + '</p>' : '') +
     '</div>' +
@@ -259,9 +259,9 @@ export async function nawawiExamScreen(c) {
     if (i >= questions.length) {
       app.innerHTML = UI.topbar({ title: 'نتيجة الامتحان', back: true }) +
         '<div class="wrap narrow"><div class="card" style="text-align:center">' +
-        '<h2>' + C.arNum(right) + ' / ' + C.arNum(questions.length) + '</h2>' +
+        '<h2>' + C.num(right) + ' / ' + C.num(questions.length) + '</h2>' +
         '<p class="sub">' + (right >= 9 ? 'ما شاء الله، ممتاز!' : right >= 6 ? 'كويس، كمّل قراءة.' : 'راجع الأحاديث وجرب تاني.') + '</p></div>' +
-        (missed.length ? '<div class="card"><h2>اللي غلطت فيه</h2>' + missed.map(n => '<div class="sim-item" data-go="' + n + '"><span class="ref">حديث ' + C.arNum(n) + '</span><span class="txt">' + UI.esc((list.find(x => x.n === n) || {}).text || '') + '</span></div>').join('') + '</div>' : '') +
+        (missed.length ? '<div class="card"><h2>اللي غلطت فيه</h2>' + missed.map(n => '<div class="sim-item" data-go="' + n + '"><span class="ref">حديث ' + C.num(n) + '</span><span class="txt">' + UI.esc((list.find(x => x.n === n) || {}).text || '') + '</span></div>').join('') + '</div>' : '') +
         '<div class="btn-row" style="margin-top:14px"><button class="btn" data-again>امتحان تاني</button><button class="btn ghost" data-list>رجوع للأربعين</button></div></div>';
       app.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/nawawi/' + el.dataset.go; }));
       app.querySelector('[data-again]').addEventListener('click', () => nawawiExamScreen(c));
@@ -270,11 +270,11 @@ export async function nawawiExamScreen(c) {
     }
     const q = questions[i];
     app.innerHTML = UI.topbar({ title: 'امتحان الأربعين', back: true }) +
-      '<div class="wrap narrow"><div class="card"><div class="pill">سؤال ' + C.arNum(i + 1) + ' من ' + C.arNum(questions.length) + '</div>' +
+      '<div class="wrap narrow"><div class="card"><div class="pill">سؤال ' + C.num(i + 1) + ' من ' + C.num(questions.length) + '</div>' +
       '<h2 style="margin-top:10px">' + UI.esc(q.q) + '</h2>' +
       (q.snippet ? '<p style="font-size:17px;line-height:1.9;margin-top:8px">«' + UI.esc(q.snippet) + '»</p>' : '<p style="font-size:17px;line-height:1.9;margin-top:8px">«' + UI.esc(q.head) + ' …»</p>') +
       '<div class="plan" style="margin-top:14px">' + q.options.map(o => {
-        const label = q.kind === 'which' ? 'حديث ' + C.arNum(o) : '«' + UI.esc(o.tail) + '»';
+        const label = q.kind === 'which' ? 'حديث ' + C.num(o) : '«' + UI.esc(o.tail) + '»';
         const val = q.kind === 'which' ? o : o.n;
         return '<div class="plan-item" data-pick="' + val + '"><div class="plan-body"><div class="plan-title" style="font-weight:600;font-size:16px">' + label + '</div></div></div>';
       }).join('') + '</div></div></div>';

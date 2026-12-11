@@ -169,16 +169,16 @@ async function dashboard() {
   const cards = rows.map((r, i) => {
     const rank = mode === 'hidden' ? '' :
       '<div class="pill ' + (i < 3 ? '' : 'gray') + '" style="position:absolute;top:14px;left:14px">' +
-      (mode === 'numbers' ? (i < 3 ? badgeSvg(['crown', 'medal', 'medal'][i], 16) : '#' + C.arNum(i + 1)) : C.arNum(r.doneCount) + ' من ٣') + '</div>';
+      (mode === 'numbers' ? (i < 3 ? badgeSvg(['crown', 'medal', 'medal'][i], 16) : '#' + C.num(i + 1)) : C.num(r.doneCount) + ' من ٣') + '</div>';
     return '<div class="child-card" data-id="' + r.c.id + '">' +
       '<div class="ribbon" style="background:' + r.c.color + '"></div>' + rank +
       '<div class="avatar">' + avatarSvg(r.c.avatar, r.c.color, 62) + '</div>' +
       '<div class="name">' + UI.esc(r.c.name) + '</div>' +
-      '<div class="meta">' + C.arNum(r.c.age) + ' سنة</div>' +
+      '<div class="meta">' + C.num(r.c.age) + ' سنة</div>' +
       '<div class="pill-row">' +
-      '<span class="pill">' + badgeSvg(r.badge.icon, 18) + ' ' + C.arNum(r.c.points || 0) + ' نقطة</span>' +
-      (r.streak > 1 ? '<span class="pill green">' + C.arNum(r.streak) + ' يوم متواصل</span>' : '') +
-      (r.due ? '<span class="pill sky">مراجعة ' + C.arNum(r.due) + '</span>' : '') +
+      '<span class="pill">' + badgeSvg(r.badge.icon, 18) + ' ' + C.num(r.c.points || 0) + ' نقطة</span>' +
+      (r.streak > 1 ? '<span class="pill green">' + C.num(r.streak) + ' يوم متواصل</span>' : '') +
+      (r.due ? '<span class="pill sky">مراجعة ' + C.num(r.due) + '</span>' : '') +
       '</div></div>';
   }).join('');
 
@@ -231,8 +231,8 @@ async function childHome(c) {
   const justNow = justDone; justDone = null;
 
   app.innerHTML = UI.topbar({ title: c.name, chips: [
-      ((c.points || 0) > 0 ? '<span class="chip gold">' + UI.icon('star') + '<b class="n">' + C.arNum(c.points) + '</b><span class="u">نقطة</span></span>' : ''),
-      (streak ? '<span class="chip">' + UI.icon('check') + '<b class="n">' + C.arNum(streak) + '</b><span class="u">يوم</span></span>' : '')
+      ((c.points || 0) > 0 ? '<span class="chip gold">' + UI.icon('star') + '<b class="n">' + C.num(c.points) + '</b><span class="u">نقطة</span></span>' : ''),
+      (streak ? '<span class="chip">' + UI.icon('check') + '<b class="n">' + C.num(streak) + '</b><span class="u">يوم</span></span>' : '')
     ], actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
     '<div class="wrap narrow">' +
     '<div class="hero compact' + (allDone ? ' complete' : '') + '">' +
@@ -244,7 +244,7 @@ async function childHome(c) {
 
     '<div class="wird">' +
     '<div class="wird-head"><span class="wird-title"><b>ورد النهارده</b><span class="wird-sub">الأرقام صفحات المصحف</span></span>' +
-    (items.length ? '<span class="wird-count"><b class="n">' + C.arNum(doneN) + '</b><span class="of">من</span><b class="n">' + C.arNum(items.length) + '</b></span>' : '') + '</div>' +
+    (items.length ? '<span class="wird-count"><b class="n">' + C.num(doneN) + '</b><span class="of">من</span><b class="n">' + C.num(items.length) + '</b></span>' : '') + '</div>' +
     (praiseNow ? '<div class="praise"><b>' + V.text(praiseNow, c.gender) + '</b></div>' : '') +
     (items.length
       ? wirdRoad(items, { avatar: c.avatar, color: c.color, justDone: justNow })
@@ -265,7 +265,7 @@ async function childHome(c) {
     '</div>' +
 
     '<p class="hint" style="text-align:center;margin-top:14px">' +
-      ((streak > 1 ? C.arNum(streak) + ' أيام متواصلة • ' : '') + ((c.points || 0) > 0 ? 'عندك ' + C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ')) +
+      ((streak > 1 ? C.num(streak) + ' أيام متواصلة • ' : '') + ((c.points || 0) > 0 ? 'عندك ' + C.num(c.points) + ' نقطة' : 'لسه بتبدأ')) +
       (conf && conf.status === 'confirmed' ? ' • المشرف أكّد واجبك' : '') + '</p>' +
     '</div>';
 
@@ -311,7 +311,7 @@ async function childHome(c) {
   app.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/me'; }));
 }
 
-const dg = n => '<span class="d">' + C.arNum(n) + '</span>';
+const dg = n => '<span class="d">' + C.num(n) + '</span>';
 function rangeLabel(from, to) {
   const name = C.surahName(from.s);
   const a1 = Number(from.a) || 1;
@@ -326,7 +326,7 @@ function summariseDue(due) {
     if (!map.has(r.s)) map.set(r.s, []);
     map.get(r.s).push(r.a);
   }
-  return [...map.entries()].slice(0, 3).map(([s, arr]) => C.surahName(s) + ' ' + C.arNum(Math.min(...arr)) + '—' + C.arNum(Math.max(...arr))).join('، ') + (map.size > 3 ? '…' : '');
+  return [...map.entries()].slice(0, 3).map(([s, arr]) => C.surahName(s) + ' ' + C.num(Math.min(...arr)) + '—' + C.num(Math.max(...arr))).join('، ') + (map.size > 3 ? '…' : '');
 }
 
 /* ================= review ================= */
@@ -346,9 +346,9 @@ async function reviewScreen(c) {
     app.innerHTML = UI.topbar({ title: 'المراجعة', back: true }) +
       '<div class="wrap narrow">' +
       '<div class="card" style="text-align:center">' +
-      '<div class="pill">' + C.arNum(i + 1) + ' من ' + C.arNum(due.length) + '</div>' +
+      '<div class="pill">' + C.num(i + 1) + ' من ' + C.num(due.length) + '</div>' +
       '<h2 style="margin:12px 0 6px">سورة ' + C.surahName(x.s) + '</h2>' +
-      '<p class="sub" style="margin-bottom:14px">آية ' + C.arNum(x.a) + '</p>' +
+      '<p class="sub" style="margin-bottom:14px">آية ' + C.num(x.a) + '</p>' +
       '<p style="font-family:var(--quran);font-size:28px;line-height:2.1;direction:rtl">' + C.ayahText(x.s, x.a) + '</p>' +
       '</div>' +
       '<button class="cta" data-play>' + UI.icon('play') + '<span>اسمع</span></button>' +
@@ -404,7 +404,7 @@ async function mushafScreen(c, params) {
     '<div class="mushaf-shell">' +
     '<div class="mushaf-toolbar">' +
     '<button class="btn sm ghost" data-prev>›</button>' +
-    '<input class="input" style="width:90px;text-align:center" data-pageinput value="' + C.arNum(page) + '">' +
+    '<input class="input" style="width:90px;text-align:center" data-pageinput value="' + C.num(page) + '">' +
     '<span class="toolbar-note">من ٦٠٤</span>' +
     '<button class="btn sm ghost" data-next>‹</button>' +
     '<span class="grow"></span>' +
@@ -441,9 +441,9 @@ async function mushafScreen(c, params) {
         onMark: (ss, aa, color) => { marks.set(ss + ':' + aa, color); draw(); }
       })
     });
-    app.querySelectorAll('[data-pageinput]').forEach(i => i.value = C.arNum(page));
+    app.querySelectorAll('[data-pageinput]').forEach(i => i.value = C.num(page));
     const st = app.querySelector('[data-status]');
-    if (st) st.textContent = 'صفحة ' + C.arNum(page) + ' • جزء ' + C.arNum(C.juzOfAyah(C.pageAyahs(page)[0].s, C.pageAyahs(page)[0].a));
+    if (st) st.textContent = 'صفحة ' + C.num(page) + ' • جزء ' + C.num(C.juzOfAyah(C.pageAyahs(page)[0].s, C.pageAyahs(page)[0].a));
   }
   function goto(p) {
     page = Math.min(604, Math.max(1, p));
@@ -486,13 +486,13 @@ async function mushafScreen(c, params) {
     const mb = bytes ? Math.max(1, Math.round(bytes / 1048576)) : Math.max(1, Math.round(total * 0.05));
     const ok = await UI.confirmDialog(
       'تحميل صوت سورة ' + C.surahName(s),
-      'هنحمّل ' + C.arNum(total) + ' آية بصوت ' + A.EDITIONS[A.getEdition()].label +
-      '، الحجم حوالي ' + C.arNum(mb) + ' ميجا. بعد التحميل السورة هتشتغل من غير إنترنت خالص.',
+      'هنحمّل ' + C.num(total) + ' آية بصوت ' + A.EDITIONS[A.getEdition()].label +
+      '، الحجم حوالي ' + C.num(mb) + ' ميجا. بعد التحميل السورة هتشتغل من غير إنترنت خالص.',
       'حمّل');
     if (!ok) return;
     btn.disabled = true;
     try {
-      await A.downloadSurah(s, total, (a) => { btn.textContent = C.arNum(Math.round(a / total * 100)) + '%'; });
+      await A.downloadSurah(s, total, (a) => { btn.textContent = C.num(Math.round(a / total * 100)) + '%'; });
       UI.toast('تم تحميل صوت سورة ' + C.surahName(s) + '، شغال من غير إنترنت');
     } catch (e) {
       UI.toast('التحميل وقف. اتأكد من الإنترنت وجرب تاني.');
@@ -533,7 +533,7 @@ async function mushafScreen(c, params) {
     if (!note) return;
     note.textContent = have === total0
       ? 'صوت سورة ' + C.surahName(s0) + ' متحمّل على الجهاز، بيشتغل من غير إنترنت.'
-      : 'صوت سورة ' + C.surahName(s0) + ' مش متحمّل (' + C.arNum(have) + ' من ' + C.arNum(total0) + ' آية). من غير إنترنت السورة دي مش هتتسمع غير لما تحمّلها.';
+      : 'صوت سورة ' + C.surahName(s0) + ' مش متحمّل (' + C.num(have) + ' من ' + C.num(total0) + ' آية). من غير إنترنت السورة دي مش هتتسمع غير لما تحمّلها.';
   })();
 }
 
@@ -596,29 +596,29 @@ async function profileScreen(c) {
     '<div class="avatar" style="width:96px;height:96px;border-color:' + c.color + '33">' + avatarSvg(c.avatar, c.color, 90) + '</div>' +
     '<h2>' + UI.esc(c.name) + '</h2>' +
     '<button class="btn ghost sm" data-change-avatar style="margin:2px 0 12px">غيّر شكلي</button>' +
-    '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + ((c.points || 0) > 0 ? C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ') + '</span>' +
-    (streak > 1 ? '<span class="pill coral">' + C.arNum(streak) + ' يوم متواصل</span>' : '') + '</div>' +
-    (nextTier ? '<p class="hint" style="margin-top:10px">فاضلك <b>' + C.arNum(toTop) + '</b> نقطة وتوصل للوسام اللي بعده</p>' : '') +
+    '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + ((c.points || 0) > 0 ? C.num(c.points) + ' نقطة' : 'لسه بتبدأ') + '</span>' +
+    (streak > 1 ? '<span class="pill coral">' + C.num(streak) + ' يوم متواصل</span>' : '') + '</div>' +
+    (nextTier ? '<p class="hint" style="margin-top:10px">فاضلك <b>' + C.num(toTop) + '</b> نقطة وتوصل للوسام اللي بعده</p>' : '') +
     '</div>' +
 
     '<div class="stat" style="margin-top:14px">' +
-    '<div class="box"><div class="num">' + C.arNum(todayPts) + '</div><div class="lbl">نقاط النهارده</div></div>' +
-    '<div class="box"><div class="num">' + C.arNum(mem) + '</div><div class="lbl">آية في خطة المراجعة</div></div>' +
-    '<div class="box"><div class="num">' + C.arNum(due.length) + '</div><div class="lbl">مراجعة النهارده</div></div>' +
+    '<div class="box"><div class="num">' + C.num(todayPts) + '</div><div class="lbl">نقاط النهارده</div></div>' +
+    '<div class="box"><div class="num">' + C.num(mem) + '</div><div class="lbl">آية في خطة المراجعة</div></div>' +
+    '<div class="box"><div class="num">' + C.num(due.length) + '</div><div class="lbl">مراجعة النهارده</div></div>' +
     '</div>' +
 
     '<h2 class="section-title">أنا النهارده أحسن من امبارح؟</h2>' +
     '<div class="card"><div class="bars">' + week.map(x =>
-      '<div class="bar"><i style="height:' + Math.round(x.p / max * 100) + '%"></i><span>' + C.arNum(Number(x.d.slice(-2))) + '</span></div>'
+      '<div class="bar"><i style="height:' + Math.round(x.p / max * 100) + '%"></i><span>' + C.num(Number(x.d.slice(-2))) + '</span></div>'
     ).join('') + '</div>' +
-    '<p class="hint" style="margin-top:26px">' + trend + ' — الأسبوع ده ' + C.arNum(thisW) + ' نقطة، اللي فات ' + C.arNum(lastW) + '.</p></div>' +
+    '<p class="hint" style="margin-top:26px">' + trend + ' — الأسبوع ده ' + C.num(thisW) + ' نقطة، اللي فات ' + C.num(lastW) + '.</p></div>' +
 
     '<h2 class="section-title">نصايح ليك</h2>' +
     '<div class="card"><ul style="margin:0;padding-inline-start:20px">' + tips.map(t => '<li style="margin-bottom:8px">' + UI.esc(t) + '</li>').join('') + '</ul></div>' +
 
     '<h2 class="section-title">أوسمتي</h2>' +
     '<div class="card"><div class="btn-row">' + badges.map(b =>
-      '<span class="badge-chip" style="opacity:' + (b.earned ? 1 : 0.4) + '"><span class="b">' + badgeSvg(b.icon, 30) + '</span>' + UI.esc(b.label) + (b.need ? '<span class="hint">' + C.arNum(b.need) + ' نقطة</span>' : '') + '</span>'
+      '<span class="badge-chip" style="opacity:' + (b.earned ? 1 : 0.4) + '"><span class="b">' + badgeSvg(b.icon, 30) + '</span>' + UI.esc(b.label) + (b.need ? '<span class="hint">' + C.num(b.need) + ' نقطة</span>' : '') + '</span>'
     ).join('') + '</div></div>' +
     '</div>';
   const cb = app.querySelector('[data-change-avatar]');

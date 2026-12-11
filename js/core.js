@@ -62,12 +62,14 @@ export function dayDiff(a, b) {
 export function arNum(n) {
   return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 }
+// واجهة التطبيق كلها أرقام لاتينية؛ العربي للأرقام جوه صفحة المصحف بس
+export function num(n) { return String(n); }
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 export function prettyDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  return AR_DAYS[dt.getDay()] + ' ' + arNum(d) + ' ' + AR_MONTHS[m - 1];
+  return AR_DAYS[dt.getDay()] + ' ' + num(d) + ' ' + AR_MONTHS[m - 1];
 }
 
 /* ---------------- settings & auth ---------------- */
@@ -361,7 +363,7 @@ export async function tipsFor(childId) {
   if (evals.slice(0, 2).filter(e => e.grade === 'needs').length === 2) tips.push('قبل التسميع: خد نفس هادي وسمّع لنفسك مرة الأول، وبعدها للمعلم.');
   if (!evals.length) tips.push('جرّب تقرأ التفسير الميسر قبل الحفظ، بيسهّل الفهم ويثبّت الآيات.');
   const streak = await streakOf(childId);
-  if (streak >= 5) tips.push('إنت ماشي بانتظام ' + arNum(streak) + ' أيام — الاستمرار ده هو السر.');
+  if (streak >= 5) tips.push('إنت ماشي بانتظام ' + num(streak) + ' أيام — الاستمرار ده هو السر.');
   if (!tips.length) tips.push('كمل كده، إنت ماشي صح.');
   return tips;
 }

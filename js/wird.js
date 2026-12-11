@@ -74,6 +74,6 @@ export async function carryOver(childId, today) {
 
 export function label(item) {
   const kind = (KINDS[item.kind] || KINDS.review).label;
-  const page = item.page ? 'صفحة ' + C.arNum(item.page) : '';
+  const page = item.page ? 'صفحة ' + C.num(item.page) : '';
   return { kind, page, note: item.note || '' };
 }

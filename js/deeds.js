@@ -96,7 +96,7 @@ async function renderPrivate(host, c) {
       '<button class="btn sm ghost" data-delnote="' + n.id + '">امسحها</button></div>').join('') + '</div>' : '') +
     '<div class="row" style="margin-top:12px"><input class="input" data-pnote placeholder="اكتبها هنا"></div>' +
     '<button class="btn ghost block" style="margin-top:10px" data-addnote>احفظها لنفسي</button>' +
-    '<p class="hint" style="margin-top:10px">ربنا يغفر لك، وإنت تقدر تبدأ من جديد كل يوم. الحاجة دي بتتشال لوحدها بعد ' + C.arNum(PRIVATE_DAYS) + ' أيام، وتقدر تمسحها في أي وقت.</p>' +
+    '<p class="hint" style="margin-top:10px">ربنا يغفر لك، وإنت تقدر تبدأ من جديد كل يوم. الحاجة دي بتتشال لوحدها بعد ' + C.num(PRIVATE_DAYS) + ' أيام، وتقدر تمسحها في أي وقت.</p>' +
     '</div>';
 
   host.querySelector('[data-addnote]').addEventListener('click', async () => {
@@ -130,9 +130,9 @@ export async function deedsScreen(c) {
     '<h2>النهارده عملت إيه حلو؟</h2>' +
     '<p class="sub">كل حاجة حلوة بتعملها بتتكتب لك.</p>' +
     '<div class="stat" style="margin-top:12px">' +
-    '<div class="box"><div class="num">' + C.arNum(sunanList.length) + '</div><div class="lbl">سنن عملتها</div></div>' +
-    '<div class="box"><div class="num">' + C.arNum(hasanat) + '</div><div class="lbl">أعمال حلوة</div></div>' +
-    '<div class="box"><div class="num">' + C.arNum(tasbeehRows.reduce((a, b) => a + (b.count || 0), 0)) + '</div><div class="lbl">تسبيح</div></div>' +
+    '<div class="box"><div class="num">' + C.num(sunanList.length) + '</div><div class="lbl">سنن عملتها</div></div>' +
+    '<div class="box"><div class="num">' + C.num(hasanat) + '</div><div class="lbl">أعمال حلوة</div></div>' +
+    '<div class="box"><div class="num">' + C.num(tasbeehRows.reduce((a, b) => a + (b.count || 0), 0)) + '</div><div class="lbl">تسبيح</div></div>' +
     '</div></div>' +
 
     '<h2 class="section-title">سنن النبي ﷺ</h2>' +
@@ -205,8 +205,8 @@ export async function tasbeehScreen(c) {
       '</div>' +
       '<div class="card" style="text-align:center">' +
       '<div style="font-size:26px;margin-bottom:6px">' + cur.text + '</div>' +
-      '<div style="font-size:52px;font-weight:900;color:var(--green)" data-n>' + C.arNum(counts[cur.id]) + '</div>' +
-      '<p class="hint">الهدف ' + C.arNum(cur.target) + '</p>' +
+      '<div style="font-size:52px;font-weight:900;color:var(--green)" data-n>' + C.num(counts[cur.id]) + '</div>' +
+      '<p class="hint">الهدف ' + C.num(cur.target) + '</p>' +
       '<button class="cta" style="width:150px;height:150px;border-radius:50%;margin:18px auto 0;font-size:34px;padding:0" data-tap>+</button>' +
       '</div>' +
       '<p class="hint" style="text-align:center;margin-top:14px">دوس على الدايرة كل ما تسبّح، وبيتسجل لوحده.</p>' +
@@ -218,7 +218,7 @@ export async function tasbeehScreen(c) {
     }));
     app.querySelector('[data-tap]').addEventListener('click', async () => {
       counts[cur.id]++;
-      app.querySelector('[data-n]').textContent = C.arNum(counts[cur.id]);
+      app.querySelector('[data-n]').textContent = C.num(counts[cur.id]);
       await addDeed(c.id, 'tasbeeh', cur.id, 1, today);
       await setTasbeeh(c.id, cur.id, (await getTasbeeh(c.id, cur.id)) + 1);
       await C.award(c, 'tasbeeh', 1, today + '-' + Math.floor(Date.now() / 60000));
@@ -245,8 +245,8 @@ function counterModal(c, dhikr) {
   const el = m.root.querySelector('[data-n]');
   m.root.querySelector('[data-tap]').addEventListener('click', async () => {
     n++;
-    el.textContent = C.arNum(n);
-    if (n % 33 === 0) UI.toast('ما شاء الله، ' + C.arNum(n));
+    el.textContent = C.num(n);
+    if (n % 33 === 0) UI.toast('ما شاء الله، ' + C.num(n));
   });
   const closeBtn = m.root.querySelector('.modal-actions .btn');
   closeBtn.addEventListener('click', async () => {
@@ -254,7 +254,7 @@ function counterModal(c, dhikr) {
       await addDeed(c.id, 'tasbeeh', dhikr.id, n, C.today());
       await setTasbeeh(c.id, dhikr.id, (await getTasbeeh(c.id, dhikr.id)) + n);
       await C.award(c, 'tasbeeh_count', Math.min(10, n), C.today() + '-' + Math.floor(Date.now() / 60000));
-      UI.toast('اتكتب ' + C.arNum(n) + ' تسبيح');
+      UI.toast('اتكتب ' + C.num(n) + ' تسبيح');
       deedsScreen(c);
     }
   });

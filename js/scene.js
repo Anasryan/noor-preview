@@ -76,7 +76,7 @@ export function sceneSvg(complete) {
 
 // The same courtyard composed for a short wide band (landscape hero).
 export function sceneWideSvg(complete) {
-  const stars = [[70, 30], [150, 18], [250, 34], [330, 16], [470, 26], [560, 14], [650, 30], [700, 20]];
+  const stars = [[186, 28], [232, 16], [286, 34], [340, 14], [392, 30], [446, 18], [498, 34], [520, 16]];
   return `<svg class="scene" viewBox="0 0 720 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
   <defs>
     <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
@@ -88,11 +88,11 @@ export function sceneWideSvg(complete) {
   </defs>
   <rect width="720" height="200" style="fill:url(#sky2)"/>
   ${stars.map(([x, y], i) => `<circle class="star s${i}" cx="${x}" cy="${y}" r="1.8" style="fill:var(--ivory-100)"/>`).join('')}
-  <circle cx="596" cy="46" r="36" style="fill:url(#glow2)" opacity=".7"/>
-  <circle cx="596" cy="46" r="14" style="fill:var(--gold-100)"/>
+  <circle cx="552" cy="46" r="36" style="fill:url(#glow2)" opacity=".7"/>
+  <circle cx="552" cy="46" r="14" style="fill:var(--gold-100)"/>
   <path d="M0 128c56-14 104-6 152 4 48 10 96 4 144-6 48-10 104-8 152 6 56 16 120 12 176 0v68H0z" style="fill:var(--sage-200)"/>
   <path d="M0 150c64-12 120-4 176 6 56 10 116 4 172-6 56-10 116-6 168 8 72 20 136 14 204 4v38H0z" style="fill:var(--sage-200)"/>
-  <g opacity=".97" transform="translate(150 62) scale(1.02) translate(-150 -96)">
+  <g opacity=".97" transform="translate(318 60) scale(1.05) translate(-150 -96)">
     <rect x="126" y="86" width="46" height="46" rx="4" style="fill:var(--emerald-800)"/>
     <path d="M126 88c0-14 10-24 23-24s23 10 23 24z" style="fill:var(--emerald-600)"/>
     <circle cx="149" cy="60" r="3.4" style="fill:var(--gold-500)"/>
@@ -101,19 +101,19 @@ export function sceneWideSvg(complete) {
     <path d="M149 96a9 9 0 0 1 9 9v11h-18v-11a9 9 0 0 1 9-9z" style="fill:var(--gold-100)" opacity=".85"/>
   </g>
   <g style="fill:var(--emerald-600)">
-    <rect x="318" y="128" width="5" height="30" rx="2.5"/>
-    <path d="M320 128c-11-4-16-11-16-20 11 2 16 9 16 20zM321 128c11-6 15-13 14-22-10 4-14 11-14 22z"/>
-    <rect x="352" y="136" width="4" height="22" rx="2"/>
-    <path d="M354 136c-8-3-12-8-12-15 8 2 12 7 12 15zM355 136c8-4 11-9 10-16-7 3-10 8-10 16z"/>
+    <rect x="430" y="128" width="5" height="30" rx="2.5"/>
+    <path d="M432 128c-11-4-16-11-16-20 11 2 16 9 16 20zM433 128c11-6 15-13 14-22-10 4-14 11-14 22z"/>
+    <rect x="470" y="136" width="4" height="22" rx="2"/>
+    <path d="M472 136c-8-3-12-8-12-15 8 2 12 7 12 15zM473 136c8-4 11-9 10-16-7 3-10 8-10 16z"/>
   </g>
   <g class="lanterns">
-    <g class="lantern l1" transform="translate(430 96) scale(.8)">
+    <g class="lantern l1" transform="translate(228 96) scale(.8)">
       <line x1="0" y1="-16" x2="0" y2="0" style="stroke:var(--gold-700)" stroke-width="1.6"/>
       <circle cx="0" cy="14" r="16" style="fill:url(#glow2)"/>
       <path d="M-9 0h18l2 5H-11z" style="fill:var(--gold-700)"/><path d="M-11 5h22l-2 22H-9z" style="fill:var(--gold-500)"/>
       <path d="M-9 27h18l-2 5H-7z" style="fill:var(--gold-700)"/><rect x="-2" y="33" width="4" height="6" rx="2" style="fill:var(--gold-700)"/>
     </g>
-    <g class="lantern l2" transform="translate(500 108) scale(.68)">
+    <g class="lantern l2" transform="translate(178 108) scale(.68)">
       <line x1="0" y1="-16" x2="0" y2="0" style="stroke:var(--gold-700)" stroke-width="1.6"/>
       <circle cx="0" cy="14" r="16" style="fill:url(#glow2)"/>
       <path d="M-9 0h18l2 5H-11z" style="fill:var(--gold-700)"/><path d="M-11 5h22l-2 22H-9z" style="fill:var(--gold-500)"/>

@@ -1,4 +1,4 @@
-import { S, surah, surahName, ayahText, pageAyahs, arNum, similarAyahs, loadTafsir, setMark, getMarks, refLabel, pageOfAyah } from './core.js';
+import { S, surah, surahName, ayahText, pageAyahs, arNum, num, similarAyahs, loadTafsir, setMark, getMarks, refLabel, pageOfAyah } from './core.js';
 
 /* Render one mushaf page into a container */
 export function renderPage(container, page, opts = {}) {
@@ -66,7 +66,7 @@ export async function openAyahSheet(s, a, ctx = {}) {
   sheet.innerHTML = [
     '<div class="grab"></div>',
     '<div class="sheet-head">',
-    '  <div class="grow"><b>' + refLabel(s, a) + '</b> <span class="toolbar-note">صفحة ' + arNum(pageOfAyah(s, a)) + '</span></div>',
+    '  <div class="grow"><b>' + refLabel(s, a) + '</b> <span class="toolbar-note">صفحة ' + num(pageOfAyah(s, a)) + '</span></div>',
     '  <button class="icon-btn" data-x aria-label="إغلاق">✕</button>',
     '</div>',
     '<div class="ayah-preview">' + ayahText(s, a) + '</div>',

@@ -74,7 +74,7 @@ export async function teacherScreen(r) {
   '<h2 style="flex:1;margin:0">النهارده ' + C.prettyDate(today) + '</h2>' +
   '<button class="btn" data-add>' + UI.icon('plus') + ' طفل</button>' +
   '</div>' +
-  '<p class="sub" style="margin-top:8px">' + (kids.length ? C.arNum(rows.length - late.length) + ' من ' + C.arNum(rows.length) + ' خلّصوا' + (needGrade.length ? ' • ' + C.arNum(needGrade.length) + ' مستنيين تسميع' : '') : 'ضيف أول طفل عشان تبدأ') + '</p>' +
+  '<p class="sub" style="margin-top:8px">' + (kids.length ? C.num(rows.length - late.length) + ' من ' + C.num(rows.length) + ' خلّصوا' + (needGrade.length ? ' • ' + C.num(needGrade.length) + ' مستنيين تسميع' : '') : 'ضيف أول طفل عشان تبدأ') + '</p>' +
   (late.length ? '<p class="hint" style="margin-top:6px">لسه: ' + late.map(r => UI.esc(r.c.name)).join('، ') + '</p>' : '') +
   '</div>' +
   (kids.length ? '<div style="margin-top:14px">' + rows.map(r =>
@@ -83,9 +83,9 @@ export async function teacherScreen(r) {
     '<div class="avatar sm">' + avatarSvg(r.c.avatar, r.c.color, 44) + '</div>' +
     '<div style="flex:1;min-width:0">' +
     '<div style="font-weight:800;font-size:18px">' + UI.esc(r.c.name) + '</div>' +
-    '<div class="hint">' + (r.newA ? C.surahName(r.newA.from.s) + ' ' + C.arNum(r.newA.from.a) + '—' + C.arNum(r.newA.to.a) : 'مفيش حفظ محدد') + (r.ev ? ' • ' + C.GRADES[r.ev.grade].label : '') + '</div>' +
+    '<div class="hint">' + (r.newA ? C.surahName(r.newA.from.s) + ' ' + C.num(r.newA.from.a) + '—' + C.num(r.newA.to.a) : 'مفيش حفظ محدد') + (r.ev ? ' • ' + C.GRADES[r.ev.grade].label : '') + '</div>' +
     '</div>' +
-    '<span class="chip ' + (r.done === 3 ? 'on' : '') + '">' + C.arNum(r.done) + '/٣</span>' +
+    '<span class="chip ' + (r.done === 3 ? 'on' : '') + '">' + C.num(r.done) + '/٣</span>' +
     '</div>' +
     '<div class="btn-row" style="margin-top:10px">' +
     '<button class="btn sm" data-plan="' + r.c.id + '">حدد الحفظ</button>' +
@@ -124,7 +124,7 @@ function planSheet(c, today) {
         if (page > 604) return UI.toast('المصحف ٦٠٤ صفحة');
         const made = await W.setDay(c.id, today, { page, reviewCount: rc, note, by: 'teacher' });
         close();
-        UI.toast('اتحدد: ' + C.arNum(made.length) + ' حاجة النهارده');
+        UI.toast('اتحدد: ' + C.num(made.length) + ' حاجة النهارده');
         UI.renderRoute();
       } }
     ]
