@@ -5,8 +5,8 @@ import { renderPage, openAyahSheet } from './mushaf.js';
 import * as A from './audio.js';
 import * as Admin from './admin.js';
 import * as L from './learn.js';
-import { avatarSvg, badgeSvg, KIDS } from './avatars.js';
-import { figureImg } from './figureimg.js';
+import { avatarSvg, badgeSvg } from './avatars.js';
+import { figureImg, FIG_KEYS } from './figureimg.js';
 import { sceneSvg, sceneWideSvg, worldStage } from './scene.js';
 import { worldState } from './world.js';
 import * as VIL from './village.js';
@@ -666,7 +666,7 @@ async function profileScreen(c) {
   app.innerHTML = UI.topbar({ title: 'ملف ' + c.name, back: true }) +
     '<div class="wrap narrow">' +
     '<div class="card" style="text-align:center">' +
-    '<div class="prof-fig">' + figureImg(c, 150) + '</div>' +
+    '<div class="prof-fig">' + figureImg(c, 240) + '</div>' +
     '<h2>' + UI.esc(c.name) + '</h2>' +
     '<button class="btn ghost sm" data-change-avatar style="margin:2px 0 12px">غيّر شكلي</button>' +
     '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + ((c.points || 0) > 0 ? C.num(c.points) + ' نقطة' : 'لسه بتبدأ') + '</span>' +
@@ -696,9 +696,19 @@ async function profileScreen(c) {
     '</div>';
   const cb = app.querySelector('[data-change-avatar]');
   if (cb) cb.addEventListener('click', () => {
+    const isGirl = c.gender === 'girl';
+    const figs = ['g1', 'g2', 'g3', 'b1', 'b2', 'b3'].map((v, i) => {
+      const girl = v[0] === 'g';
+      const av = FIG_KEYS[v];
+      const lbl = (girl ? 'بنت ' : 'ولد ') + ['١', '٢', '٣'][i % 3];
+      const off = girl !== isGirl;
+      return '<button type="button" data-a="' + av + '"' + (off ? ' disabled aria-disabled="true" class="off"' : ' class="' + (av === c.avatar ? 'sel' : '') + '"') + '>' +
+        figureImg({ gender: girl ? 'girl' : 'boy', avatar: av }, 96) + '<em>' + lbl + '</em></button>';
+    }).join('');
     const m2 = UI.modal({ title: 'اختار شكلك', body: '<div class="pick" data-av>' +
-      '<button type="button" data-a="" class="' + (!c.avatar ? 'sel' : '') + '">' + avatarSvg('', c.color, 120, c.name) + '<em>حرف اسمي</em></button>' +
-      KIDS.map(k => '<button type="button" data-a="' + k + '" class="' + (k === c.avatar ? 'sel' : '') + '">' + avatarSvg(k, c.color, 120) + '</button>').join('') +
+      '<div class="pick-letter-row"><button type="button" data-a="" class="' + (!c.avatar ? 'sel' : '') + '">' +
+        avatarSvg('', c.color, 40, c.name) + '<em>حرف اسمي</em></button></div>' +
+      '<div class="pickgrid">' + figs + '</div>' +
       '</div>', buttons: [{ label: 'خلاص', cls: 'primary', onClick: async (close) => {
         const k = m2.root.querySelector('[data-av] .sel')?.getAttribute('data-a') ?? c.avatar;
         if (k !== c.avatar) { const fresh = C.child(c.id); fresh.avatar = k; await C.saveChild(fresh); }

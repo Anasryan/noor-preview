@@ -1,4 +1,4 @@
-const CACHE = 'noor-app-v39';
+const CACHE = 'noor-app-v42';
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",

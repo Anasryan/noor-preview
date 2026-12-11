@@ -11,13 +11,22 @@ const IMG = {
 // نسبة الصورة: عرض/طول
 export const FIG_RATIO = 0.335;
 
+// كل مفتاح أفاتار له رقم شخصية ثابت (١/٢/٣)، والجنس بيحدد ولد ولا بنت.
+// كده اللي بيختار شخصية من الشبكة بيشوف نفس الشخصية في القرية وفي ملفه.
+export const FIG_KEYS = { g1: 'kc01', g2: 'kc07', g3: 'kc12', b1: 'kb01', b2: 'kc09', b3: 'kc10' };
+const AV_INDEX = { kc01: 1, kb01: 1, kc07: 2, kc09: 2, kc12: 3, kc10: 3 };
+
 export function figureVariantFor(child) {
   if (!child) return 'b1';
   const girl = child.gender === 'girl';
-  const key = String(child.avatar || '') + '|' + String(child.name || child.id || '');
-  let seed = 0;
-  for (const ch of key) seed = (seed * 31 + ch.codePointAt(0)) % 9973;
-  return (girl ? ['g1', 'g2', 'g3'] : ['b1', 'b2', 'b3'])[seed % 3];
+  let idx = AV_INDEX[String(child.avatar || '')];
+  if (!idx) {
+    const key = String(child.name || child.id || '');
+    let seed = 0;
+    for (const ch of key) seed = (seed * 31 + ch.codePointAt(0)) % 9973;
+    idx = (seed % 3) + 1;
+  }
+  return (girl ? 'g' : 'b') + idx;
 }
 
 export function figureImg(child, height, cls = '') {

@@ -44,7 +44,11 @@ export function scoreOf(w) {
 export function villageHtml(rows, mode) {
   const n = rows.length;
   const vw = Math.min(Math.max(window.innerWidth || 360, 320), 900);
-  const scroll = n > FIT_MAX;
+  // طول الطفل ما ينزلش عن ~62px (لوحة 190px). لو الأطفال مش لاقيين مساحة كفاية
+  // بالعرض ده، القرية بتتسحب أفقيًا بـ152px لكل طفل بدل ما يتزنقوا ويصغّروا.
+  const MIN_CANVAS = 190, MIN_STEP = 80;
+  const fitStep = (vw - 60) / Math.max(1, n);
+  const scroll = n > FIT_MAX || fitStep < MIN_STEP;
   const W = scroll ? n * 152 : vw;
   // لو الصف زحمة، الحشو بيبقى بنص عرض فقاعة الاسم عشان أول وآخر اسم ما يتقصّوش
   const crowded = n > 4;
@@ -59,7 +63,7 @@ export function villageHtml(rows, mode) {
   const plots = rows.map((r, i) => {
     const st = hidden ? NEUTRAL : r.w;
     const grow = hidden ? 0 : Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
-    const canvas = Math.min(scroll ? 190 : 400, Math.max(135, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
+    const canvas = Math.min(scroll ? MIN_CANVAS : 400, Math.max(MIN_CANVAS, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
     const cx = W - PAD - i * step - step / 2;
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
@@ -76,7 +80,7 @@ export function villageHtml(rows, mode) {
     const fw = Math.round(fh * FIG_RATIO);
     // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
     // فقاعة الاسم بتتقاس من طول الطفل نفسه (نسبة ثابتة)، عشان ما تبقاش أكبر منه في الصفوف الزحمة
-    const fs = Math.round(Math.min(10, Math.max(6, fh * 0.075)));
+    const fs = Math.round(Math.min(12, Math.max(9, fh * 0.075)));
     const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
     const figX = cx + canvas * 0.26;
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
