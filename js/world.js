@@ -18,7 +18,8 @@ import * as C from './core.js';
 import { db } from './db.js';
 
 // painted parts, keyed to transparency; a part with no art falls back to the drawing
-export const WORLD_PARTS = { dome: 'css/worlds/part-dome.webp' };
+export const WORLD_PARTS = { dome: 'css/worlds/part-dome.webp', wall: 'css/worlds/part-wall.webp',
+  minaret: 'css/worlds/part-minaret.webp' };
 
 const MAX_WINDOWS = 8;
 const MAX_LANTERNS = 6;
@@ -50,17 +51,29 @@ const stoneGrad = (id) => `
   </linearGradient>`;
 
 function windows(s) {
-  const n = Math.max(4, s.windows);
-  const lit = s.windows;
-  const span = 400 - 60;
-  return Array.from({ length: n }, (_, i) => {
-    const x = 230 + Math.round((span / n) * i);
+  const colsL = [232, 272, 312, 350];
+  const colsR = [433, 473, 513, 553];
+  const slots = [];
+  for (const y of [252, 292]) for (const x of colsL) slots.push([x, y]);
+  for (const y of [252, 292]) for (const x of colsR) slots.push([x, y]);
+  const lit = Math.min(s.windows, slots.length);
+  const out = [];
+  const w = 17, h = 27;
+  const arch = (x, y, w, h) => 'M' + x + ',' + (y + h) + 'L' + x + ',' + (y + h * 0.55) +
+    'Q' + x + ',' + (y + h * 0.08) + ' ' + (x + w / 2) + ',' + y +
+    'Q' + (x + w) + ',' + (y + h * 0.08) + ' ' + (x + w) + ',' + (y + h * 0.55) +
+    'L' + (x + w) + ',' + (y + h) + 'Z';
+  for (let i = 0; i < slots.length; i++) {
+    const [x, y] = slots[i];
     const on = i < lit;
-    return `<g id="window-${i + 1}" class="window${on ? ' lit' : ''}">` +
-      `<rect x="${x}" y="310" width="34" height="52" rx="16" fill="#6F8574"/>` +
-      `<rect x="${x}" y="310" width="34" height="52" rx="16" fill="url(#winGlow)" opacity="${on ? 0.9 : 0}"/>` +
-      `</g>`;
-  }).join('');
+    out.push('<g id="window-' + (i + 1) + '" class="window' + (on ? ' lit' : '') + '">' +
+      '<path d="' + arch(x - 3, y - 3, w + 6, h + 3) + '" fill="#8A6B42" opacity=".55"/>' +
+      '<path d="' + arch(x, y, w, h) + '" fill="#241B12"/>' +
+      '<path d="' + arch(x + 2, y + 4, w - 4, h - 4) + '" fill="' + (on ? '#FFD48A' : '#4A4034') + '"/>' +
+      '<path d="' + arch(x + 2, y + 4, w - 4, h - 4) + '" fill="url(#winGlow)" opacity="' + (on ? 0.85 : 0) + '"/>' +
+      '</g>');
+  }
+  return out.join('');
 }
 
 function stones(s) {
@@ -95,8 +108,9 @@ function lanterns(s) {
 export function mosqueSvg(s) {
   const domeLift = Math.min(26, s.juz * 6);
   const domeScale = 1 + Math.min(0.22, s.surahs * 0.006);
-  const minaretH = 250 + Math.min(90, s.juz * 26);
-  const mTop = 400 - minaretH;
+  const minaretH = 336 + Math.min(62, s.juz * 7);
+  const mTop = 402 - minaretH;
+  const mW = +(minaretH * 0.1167).toFixed(1);
   return `<svg class="mosque" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <defs>
     <!-- stone sampled from the plate: lit face, mid, warm shadow -->
@@ -151,49 +165,36 @@ export function mosqueSvg(s) {
   <ellipse cx="400" cy="402" rx="248" ry="18" fill="#3A2410" opacity=".38" filter="url(#soft)"/>
 
   <g id="mosque-body">
-    <rect id="wall-main" x="200" y="280" width="400" height="120" rx="3" fill="url(#stoneA)"/>
-    <rect x="200" y="280" width="400" height="120" rx="3" fill="url(#rimR)"/>
-    <rect x="200" y="280" width="400" height="120" rx="3" fill="url(#aoBase)"/>
-    <rect x="200" y="280" width="400" height="120" rx="3" filter="url(#grain)" opacity=".5" style="mix-blend-mode:overlay"/>
-    <rect x="196" y="272" width="408" height="12" rx="4" fill="url(#stoneB)"/>
-    <g id="gate">
-      <rect x="350" y="318" width="100" height="82" rx="48" fill="url(#domeA)"/>
-      <rect x="361" y="329" width="78" height="71" rx="38" fill="#072725" opacity=".6"/>
-      <rect x="396" y="318" width="8" height="82" fill="url(#rimR)" opacity=".5"/>
-      <circle cx="400" cy="343" r="7" fill="url(#goldA)"/>
-    </g>
+    ${WORLD_PARTS.wall
+      ? `<g id="wall-main"><image href="${WORLD_PARTS.wall}" x="200" y="229" width="400" height="171" preserveAspectRatio="xMidYMax meet"/></g>`
+      : `<rect id="wall-main" x="200" y="229" width="400" height="171" rx="3" fill="url(#stoneA)"/>
+    <rect x="200" y="229" width="400" height="171" rx="3" fill="url(#rimR)"/>
+    <rect x="196" y="221" width="408" height="12" rx="4" fill="url(#stoneB)"/>`}
+    <g id="gate"></g>
     ${windows(s)}
     <g id="foundation">${stones(s)}</g>
   </g>
 
   <g id="dome" transform="translate(400 ${domeLift}) scale(${domeScale.toFixed(3)}) translate(-400 0)">
     ${WORLD_PARTS.dome
-      ? `<image href="${WORLD_PARTS.dome}" x="285" y="40" width="230" height="242" preserveAspectRatio="xMidYMax meet"/>` +
+      ? `<image href="${WORLD_PARTS.dome}" x="309" y="39" width="182" height="190" preserveAspectRatio="xMidYMax meet"/>` +
         '<g id="dome-crescent"></g>'
-      : `<path d="M 244 282 A 156 208 0 0 1 556 282 Z" fill="url(#domeA)"/>
-    <path d="M 268 282 A 132 176 0 0 1 532 282 Z" fill="#2A7F6E" opacity=".20"/>
-    <path d="M 244 282 A 156 208 0 0 1 556 282" fill="none" stroke="url(#rimR)" stroke-width="7" stroke-linecap="round"/>
-    <rect x="398" y="44" width="4" height="32" rx="2" fill="url(#goldA)"/>
-    <path id="dome-crescent" d="M400 18a12 12 0 1 0 0 24 9.5 9.5 0 1 1 0-24z" fill="url(#goldA)"/>`}
-    <rect x="238" y="276" width="324" height="11" rx="5" fill="url(#stoneB)"/>
+      : `<path d="M 309 229 A 91 190 0 0 1 491 229 Z" fill="url(#domeA)"/>
+    <path d="M 309 229 A 91 190 0 0 1 491 229" fill="none" stroke="url(#rimR)" stroke-width="6" stroke-linecap="round"/>
+    <path id="dome-crescent" d="M400 14a11 11 0 1 0 0 22 8.6 8.6 0 1 1 0-22z" fill="url(#goldA)"/>`}
   </g>
 
   <g id="minaret-right">
-    <rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
-    <rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#rimR)"/>
-    <rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" filter="url(#grain)" opacity=".45" style="mix-blend-mode:overlay"/>
-    <rect x="574" y="${mTop + 40}" width="44" height="8" rx="3" fill="url(#stoneA)"/>
-    <path d="M 575 ${mTop} L 596 ${mTop - 42} L 617 ${mTop} Z" fill="url(#domeA)"/>
-    <path d="M 596 ${mTop - 42} L 617 ${mTop} L 604 ${mTop} Z" fill="url(#rimR)" opacity=".45"/>
-    <circle cx="596" cy="${mTop - 48}" r="5" fill="url(#goldA)"/>
+    ${WORLD_PARTS.minaret
+      ? `<image href="${WORLD_PARTS.minaret}" x="${(596 - mW / 2).toFixed(1)}" y="${mTop}" width="${mW}" height="${minaretH}" preserveAspectRatio="xMidYMax meet"/>`
+      : `<rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
+    <path d="M 575 ${mTop} L 596 ${mTop - 42} L 617 ${mTop} Z" fill="url(#domeA)"/>`}
   </g>
   <g id="minaret-left">
-    <rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
-    <rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#rimR)" opacity=".7"/>
-    <rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" filter="url(#grain)" opacity=".45" style="mix-blend-mode:overlay"/>
-    <rect x="182" y="${mTop + 40}" width="44" height="8" rx="3" fill="url(#stoneA)"/>
-    <path d="M 183 ${mTop} L 204 ${mTop - 42} L 225 ${mTop} Z" fill="url(#domeA)"/>
-    <circle cx="204" cy="${mTop - 48}" r="5" fill="url(#goldA)"/>
+    ${WORLD_PARTS.minaret
+      ? `<image href="${WORLD_PARTS.minaret}" x="${(204 - mW / 2).toFixed(1)}" y="${mTop}" width="${mW}" height="${minaretH}" preserveAspectRatio="xMidYMax meet"/>`
+      : `<rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
+    <path d="M 183 ${mTop} L 204 ${mTop - 42} L 225 ${mTop} Z" fill="url(#domeA)"/>`}
   </g>
 
   ${lanterns(s)}
@@ -206,9 +207,8 @@ export const WORLD_STYLE = `
 .world-plate{position:absolute;inset:0;width:108%;height:100%;object-fit:cover;object-position:50% 52%;
   margin-inline-start:-4%;animation:worldDrift 38s ease-in-out infinite alternate;will-change:transform}
 .world-stage .mosque{position:absolute;inset:auto 0 0 0;width:100%;height:86%;display:block}
-.world-stage .window rect{transition:fill .5s,opacity .5s}
-.world-stage .window.lit rect:first-child{fill:#D4B47A}
-.world-stage .window.lit rect:last-child{opacity:.85}
+.world-stage .window path{transition:fill .6s,opacity .6s}
+.world-stage .window.lit path:nth-child(3){fill:#FFD48A}
 .world-stage .lantern rect:nth-child(3){animation:flicker 3s ease-in-out infinite}
 @keyframes flicker{0%,100%{opacity:.95}50%{opacity:.55}}
 .world-stage #clouds{animation:cloudDrift 26s linear infinite}
