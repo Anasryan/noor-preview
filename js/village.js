@@ -59,17 +59,15 @@ export function villageHtml(rows, mode) {
   const plots = rows.map((r, i) => {
     const st = hidden ? NEUTRAL : r.w;
     const grow = hidden ? 0 : Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
-    const canvas = Math.min(400, Math.max(135, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
+    const canvas = Math.min(scroll ? 190 : 400, Math.max(135, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
     const cx = W - PAD - i * step - step / 2;
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
-    const crown = Math.round(Math.min(34, Math.max(22, canvas * 0.16)));
     // الأول تاج، والتاني فضي، والتالت برونزي — ولو حد متعادل في الأول بياخد تاج زي صاحبه
     const has = mode !== 'hidden' && scoreOf(r.w) > 0;
-    // في صف زحمة الميداليات بتطفو فوق القباب فبتتشال، والترتيب ظاهر في القايمة تحت
-    const badge = (crowded || !has) ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
+    // الميدالية بقت جوه فقاعة الاسم (تاج/رقم)، فبتفضل ظاهرة في الصفوف الزحمة كمان
+    const badge = !has ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
     const lead = badge === 'crown';
-    const num = Math.round(Math.min(30, Math.max(20, canvas * 0.15)));
     // طول الطفل = طول باب المسجد المرسوم في البلاطة (~116px على 360px عرض)،
     // مش نسبة عشوائية من عرض اللوحة: الباب قده، فالنسبة تفضل صح في أي مقاس.
     // طول الطفل = طول باب المسجد (116px على 360px عرض = 0.327 من عرض اللوحة)
@@ -77,18 +75,17 @@ export function villageHtml(rows, mode) {
     const fh = Math.round(Math.min(120, Math.max(28, canvas * 0.327)));
     const fw = Math.round(fh * FIG_RATIO);
     // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
-    const fs = Math.round(Math.min(12, Math.max(9, fh * 0.078)));
+    // فقاعة الاسم بتتقاس من طول الطفل نفسه (نسبة ثابتة)، عشان ما تبقاش أكبر منه في الصفوف الزحمة
+    const fs = Math.round(Math.min(10, Math.max(6, fh * 0.075)));
     const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
     const figX = cx + canvas * 0.26;
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
         mosqueSvg(st) +
-        (badge ? (badge === 'crown'
-          ? '<span class="v-crown" data-medal="crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>'
-          : '<span class="v-crown v-num" data-medal="' + badge + '" style="top:0;left:0;opacity:0;width:' + num + 'px;height:' + num + 'px;font-size:' + Math.round(num * 0.58) + 'px">' + (badge === 'silver' ? 2 : 3) + '</span>') : '') +
       '</div>' +
-      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - fh - 3) + 'px;width:' + kw + 'px">' +
-        '<span class="v-name' + (crowded ? ' v-name-1' : '') + '" style="font-size:' + fs + 'px;padding:1px ' + Math.round(fs * 0.7) + 'px">' + esc(shortName(r.c.name)) + '</span>' +
+      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - fh - 2) + 'px;width:' + kw + 'px;gap:' + Math.max(1, Math.round(fs * 0.35)) + 'px">' +
+        '<span class="v-name" style="font-size:' + fs + 'px;padding:' + Math.max(0, Math.round(fs * 0.14)) + 'px ' + Math.round(fs * 0.62) + 'px;border-radius:' + Math.round(fs * 1.15) + 'px">' +
+          medalInline(badge, fs) + '<i class="v-nm">' + esc(shortName(r.c.name)) + '</i></span>' +
         scoreChip(r, mode, fs, crowded) +
       '</div>' +
       '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(GROUND - fh) + 'px;width:' + fw + 'px;height:' + fh + 'px">' +
@@ -103,6 +100,15 @@ export function villageHtml(rows, mode) {
       '' +
       plots +
     '</div></div></div>';
+}
+
+// الميدالية بقت جوه فقاعة الاسم: تاج صغير للأول، ورقم في دايرة للفضي والبرونزي.
+// قبل كده كانت بتتحط فوق القبة، وفي الصفوف الزحمة كانت بتطفو في الهوا.
+function medalInline(badge, fs) {
+  if (!badge) return '';
+  const s = Math.round(fs * 1.45);
+  if (badge === 'crown') return '<span class="v-med v-med-crown" style="width:' + s + 'px;height:' + s + 'px">' + badgeSvg('crown', s) + '</span>';
+  return '<span class="v-med v-med-n" data-medal="' + badge + '" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.74) + 'px">' + (badge === 'silver' ? 2 : 3) + '</span>';
 }
 
 function scoreChip(r, mode, fs, crowded) {

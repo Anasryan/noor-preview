@@ -954,9 +954,18 @@ body.dark .hero-name{color:var(--ink)}
 .v-kid{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse;align-items:center;gap:3px;pointer-events:none}
 .v-av{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--ivory-50);
   box-shadow:0 3px 10px rgba(60,40,10,.40),0 0 0 3px rgba(255,251,240,.9);display:block}
-.v-name{font-size:12px;font-weight:800;color:#2C2110;background:rgba(255,250,240,.95);border-radius:14px;padding:1px 10px;
-  box-shadow:0 2px 6px rgba(40,25,5,.22);max-width:100%;line-height:1.3;text-align:center;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.v-name{font-weight:800;color:#2C2110;background:rgba(255,250,240,.95);
+  box-shadow:0 2px 6px rgba(40,25,5,.22);max-width:100%;line-height:1.15;text-align:center;
+  display:inline-flex;align-items:center;justify-content:center;gap:.3em;white-space:nowrap;overflow:hidden}
+.v-name .v-nm{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.v-med{flex:none;display:inline-grid;place-items:center;line-height:1}
+.v-med svg{display:block;width:100%;height:100%}
+.v-med-n{border-radius:50%;font-weight:900;color:#33280F;
+  background:linear-gradient(180deg,#FBFDFF,#C2CBD6 62%,#98A4B2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(255,255,255,.6)}
+.v-med-n[data-medal="bronze"]{background:linear-gradient(180deg,#FBE3C4,#D29A5E 62%,#A96F36);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1px rgba(255,246,232,.5)}
+.v-med-crown svg{filter:drop-shadow(0 1px 1px rgba(90,60,10,.45))}
 .v-score{font-size:11px;font-weight:700;color:#2C2110;background:rgba(255,248,232,.94);border-radius:999px;padding:2px 9px;box-shadow:0 2px 6px rgba(40,25,5,.28)}
 .v-score b{font-size:13px}
 .v-hint{position:absolute;left:14px;bottom:10px;font-size:11px;color:rgba(255,248,232,.9);
@@ -992,5 +1001,3 @@ body.dark .v-hint{background:rgba(0,0,0,.45)}
 .v-figwrap img.fig-img.fig-sway{animation:figBreatheImg 5.2s ease-in-out infinite,figSwayImg 7.4s ease-in-out infinite}
 @keyframes figSwayImg{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.55deg)}}
 @media (prefers-reduced-motion:reduce){.v-figwrap img.fig-img,.v-figwrap img.fig-img.fig-sway{animation:none}}
-/* صف زحمة: اسم واحد على سطر، مقصوص بنقاط لو طويل */
-.v-name.v-name-1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none}
