@@ -29,9 +29,15 @@ export function figureVariantFor(child) {
   return (girl ? 'g' : 'b') + idx;
 }
 
+// نسخة كبيرة للزووم بس: بتتحمّل أول ما حد يزوّم فوق ١.٥×، وبالظاهرين في الشريط بس.
+// الأساس (٣٤٠px) هو اللي بيتحمّل دايماً، فحد مبيزوّمش ميدفعش حاجة.
+export function figureXl(v) {
+  return 'css/figs/xl/fig-' + v + '-xl.webp';
+}
+
 export function figureImg(child, height, cls = '') {
   const v = figureVariantFor(child);
   const w = Math.round(height * FIG_RATIO);
   return '<img class="fig-img ' + cls + '" src="' + IMG[v] + '" width="' + w + '" height="' + height +
-    '" alt="" decoding="async" draggable="false" data-fig="' + v + '">';
+    '" alt="" decoding="async" draggable="false" data-fig="' + v + '" data-xl="' + figureXl(v) + '">';
 }

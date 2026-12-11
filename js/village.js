@@ -243,6 +243,28 @@ export function bindZoom(root) {
     baseX = base().x;
   }
 
+  // النسخة الكبيرة بتتحمّل بعد ما الصبع يثبت شوية، وللظاهرين في الشريط بس.
+  // لو التحميل فشل أو النت بطيء، الأساس بيفضل زي ما هو: مفيش انتظار ولا سبينر.
+  let xlTimer = 0;
+  function upgradeVisible() {
+    const r = sc.getBoundingClientRect();
+    sc.querySelectorAll('.v-figwrap img[data-xl]').forEach(img => {
+      if (img.dataset.xlOn) return;
+      const b = img.getBoundingClientRect();
+      if (b.right < r.left - 60 || b.left > r.right + 60) return;
+      img.dataset.xlOn = '1';
+      const big = new Image();
+      big.onload = () => { if (img.dataset.xlOn) img.src = img.dataset.xl; };
+      big.onerror = () => { img.dataset.xlOn = ''; };
+      big.src = img.dataset.xl;
+    });
+  }
+  function scheduleXl() {
+    clearTimeout(xlTimer);
+    if (z <= 1.5) return;
+    xlTimer = setTimeout(upgradeVisible, 260);
+  }
+
   const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   const mid = (a, b) => {
     const r = sc.getBoundingClientRect();
@@ -278,13 +300,13 @@ export function bindZoom(root) {
       z = Math.max(1, Math.min(ZMAX, startZ * d / startDist));
       tx = m.x - baseX - z * px;
       ty = m.y - baseY - z * py;
-      clampPan(); paint();
+      clampPan(); paint(); scheduleXl();
       moved = 99;
     } else if (e.touches.length === 1 && dragging && z > 1) {
       e.preventDefault();
       tx = startTx + (e.touches[0].clientX - startPt.x);
       ty = startTy + (e.touches[0].clientY - startPt.y);
-      clampPan(); paint();
+      clampPan(); paint(); scheduleXl();
       moved = 99;
     }
   }, { passive: false });
@@ -299,6 +321,7 @@ export function bindZoom(root) {
     }
     if (e.touches.length) return;
     dragging = false;
+    scheduleXl();
     if (z > 1 && z <= 1.02) { reset(); return; }
     const now = Date.now();
     if (moved < 8) {
