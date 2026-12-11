@@ -67,12 +67,12 @@ export function renderRoute() {
   if (window.__route) window.__route();
 }
 
-export function topbar({ title, back, actions = [], chips = [] }) {
+export function topbar({ title, sub, back, actions = [], chips = [] }) {
   return '<div class="topbar">' +
     (back ? '<button class="icon-btn" data-back aria-label="رجوع">›</button>' : '') +
     '<div class="brand">' +
     (back ? '' : '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--emerald-700)"/><stop offset="1" style="stop-color:var(--emerald-600)"/></linearGradient></defs><circle cx="32" cy="32" r="30" style="fill:url(#g1)"/><path d="M40 14a19 19 0 1 0 0 36 15 15 0 1 1 0-36z" style="fill:var(--gold-100)"/><circle cx="46" cy="21" r="3.4" style="fill:var(--gold-500)"/></svg>') +
-    '<span>' + esc(title) + '</span></div>' +
+    '<span class="tb-t">' + esc(title) + (sub ? '<em class="tb-sub">' + esc(sub) + '</em>' : '') + '</span></div>' +
     (chips.length ? '<div class="topbar-chips">' + chips.join('') + '</div>' : '') +
     '<div class="spacer"></div>' +
     actions.join('') +
