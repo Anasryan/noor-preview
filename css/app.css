@@ -388,8 +388,8 @@ tr:last-child td{border-bottom:none}
 .chip.on{background:var(--green-soft);color:var(--green-dark)}
 .actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .actions > .tile.big{grid-column:span 2;min-height:64px;flex-direction:row;gap:10px;padding:14px 16px;font-size:16px}
-.actions > .tile.big:first-child{background:linear-gradient(180deg,#F4CE84 0%,#E2AC44 100%);border-color:#D8A64A;color:#3B2E14;box-shadow:var(--shadow-card)}
-.actions > .tile.big:first-child .tile-ic{background:rgba(255,255,255,.55);color:#5A4218}
+.actions > .tile.big.primary{background:linear-gradient(180deg,#F4CE84 0%,#E2AC44 100%);border-color:#D8A64A;color:#3B2E14;box-shadow:var(--shadow-card)}
+.actions > .tile.big.primary .tile-ic{background:rgba(255,255,255,.55);color:#5A4218}
 .actions > .tile.small{grid-column:span 2;padding:12px 8px;font-size:13.5px;gap:6px;border-radius:16px;min-height:64px}
 .actions > .tile.small .tile-ic{width:32px;height:32px;border-radius:11px}
 .actions > .tile.wide{grid-column:span 4;flex-direction:row;gap:10px;padding:12px 16px;justify-content:center;min-height:56px}
@@ -625,6 +625,7 @@ button:active,.tile:active,.badge:active,.wgo:active,.tab:active,.icon-btn:activ
   margin-top:12px;padding:20px 20px 16px;background:linear-gradient(180deg,var(--card) 0%,var(--card2,var(--bg2)) 100%);
   border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-card);
 }
+.wird:has(.wempty){border-color:rgba(216,166,74,.55)}
 .wird-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:2px;border-bottom:1px solid var(--sage-100)}
 .wird-title > b{font-size:16.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
 .wird-head b{font-size:19px;font-weight:900}

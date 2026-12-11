@@ -257,8 +257,8 @@ async function childHome(c) {
     '</div>' +
 
     '<div class="actions">' +
-    (first ? '<button class="tile big" data-start><span class="tile-ic">' + UI.icon('play') + '</span><span>ابدأ</span></button>' : '') +
-    '<button class="tile big" data-recited><span class="tile-ic">' + UI.icon('check') + '</span><span>سمّعت</span></button>' +
+    (first ? '<button class="tile big' + (items.length ? ' primary' : '') + '" data-start><span class="tile-ic">' + UI.icon('play') + '</span><span>ابدأ</span></button>' : '') +
+    '<button class="tile big' + (items.length && !first ? ' primary' : '') + '" data-recited><span class="tile-ic">' + UI.icon('check') + '</span><span>سمّعت</span></button>' +
     '<button class="tile small" data-adab><span class="tile-ic">' + UI.icon('pen') + '</span><span>نية وأدب</span></button>' +
     '<button class="tile small" data-hadith><span class="tile-ic">' + UI.icon('list') + '</span><span>حديث النهارده</span></button>' +
     '<button class="tile small" data-tasbeeh><span class="tile-ic">' + UI.icon('star') + '</span><span>سبّح</span></button>' +
