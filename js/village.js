@@ -22,7 +22,7 @@ export function scoreOf(w) {
 
 export function villageHtml(rows, mode) {
   const n = rows.length;
-  const vw = Math.min(Math.max(window.innerWidth || 360, 320), 560);
+  const vw = Math.min(Math.max(window.innerWidth || 360, 320), 900);
   const scroll = n > FIT_MAX;
   const W = scroll ? n * 152 : vw;
   const PAD = scroll ? 26 : Math.round(vw * 0.03);
