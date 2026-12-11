@@ -230,7 +230,10 @@ async function childHome(c) {
   const praiseNow = praise; praise = null;
   const justNow = justDone; justDone = null;
 
-  app.innerHTML = UI.topbar({ title: c.name, actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
+  app.innerHTML = UI.topbar({ title: c.name, chips: [
+      ((c.points || 0) > 0 ? '<span class="chip gold">' + UI.icon('star') + C.arNum(c.points) + '</span>' : ''),
+      (streak ? '<span class="chip">' + UI.icon('check') + C.arNum(streak) + ' يوم</span>' : '')
+    ], actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
     '<div class="wrap narrow">' +
     '<div class="hero compact' + (allDone ? ' complete' : '') + '">' +
     '<div class="hero-scene"><span class="scene-p">' + sceneSvg(allDone) + '</span><span class="scene-l">' + sceneWideSvg(allDone) + '</span></div>' +
