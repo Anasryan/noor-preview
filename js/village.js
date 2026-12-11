@@ -34,20 +34,18 @@ export function villageHtml(rows, mode) {
 
   const plots = rows.map((r, i) => {
     const grow = Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
-    const canvas = Math.min(400, Math.max(96, step * (1.55 + 0.45 * grow)));
+    const canvas = Math.min(400, Math.max(92, step * (1.05 + 0.95 * grow)));
     const cx = W - PAD - i * step - step / 2;
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
-    const domeLift = Math.min(26, r.w.juz * 6);
-    const apex = top + ((39 - domeLift) / 500) * ph;
-    const crown = Math.round(Math.min(32, Math.max(20, canvas * 0.15)));
+    const crown = Math.round(Math.min(34, Math.max(22, canvas * 0.16)));
     const lead = mode !== 'hidden' && i === 0 && scoreOf(r.w) > 0;
     const av = Math.round(Math.min(56, Math.max(32, step * 0.42)));
     const kw = Math.round(Math.min(120, Math.max(64, step * 1.02)));
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, cx + canvas * 0.14));
-    return '<div class="v-plot" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
-        (lead ? '<span class="v-crown" style="margin-left:' + Math.round(canvas * 0.02) + 'px;top:' + Math.round(apex - crown + 8 - top) + 'px">' + badgeSvg('crown', crown) + '</span>' : '') +
+    return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
         mosqueSvg(r.w) +
+        (lead ? '<span class="v-crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>' : '') +
       '</div>' +
       '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
         '<span class="v-av" style="width:' + av + 'px;height:' + av + 'px">' + avatarSvg(r.c.avatar, r.c.color, av, r.c.name) + '</span>' +
@@ -72,6 +70,25 @@ function scoreChip(r, mode) {
     return '<span class="v-score">' + n + ' من 3</span>';
   }
   return '<span class="v-score"><b>' + r.w.surahs + '</b> ' + (r.w.surahs === 1 ? 'سورة' : 'سور') + '</span>';
+}
+
+// التاج بيتحط بعد الرسم على القبة نفسها: بنقيس الزعرفة في الـ svg ونقعد التاج عليها،
+// عشان يبقى قاعد عليها في أي مقاس وفي العرضين.
+export function placeCrowns(root) {
+  const inner = root.querySelector('.v-inner');
+  const plot = root.querySelector('.v-plot.lead');
+  if (!inner || !plot) return;
+  const crown = plot.querySelector('.v-crown');
+  const dome = plot.querySelector('#dome');
+  if (!crown || !dome) return;
+  const pb = plot.getBoundingClientRect();
+  const db = dome.getBoundingClientRect();
+  const cb = crown.getBoundingClientRect();
+  const cx = db.left - pb.left + db.width / 2;
+  const top = db.top - pb.top - cb.height + Math.max(3, Math.round(db.height * 0.08));
+  crown.style.left = Math.round(cx - cb.width / 2) + 'px';
+  crown.style.top = Math.round(top) + 'px';
+  crown.style.opacity = '1';
 }
 
 export function kidRowHtml(r, mode) {

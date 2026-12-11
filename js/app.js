@@ -214,6 +214,7 @@ async function dashboard() {
       '</div></div>'
     : '<div class="wrap"><div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>لسه مفيش أطفال</h2><p class="sub">ادخل بحساب المعلم وأضف أول طفل.</p><div style="height:14px"></div><button class="btn" data-t>دخول المعلم</button></div></div>');
 
+  VIL.placeCrowns(app);
   app.querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => { location.hash = '#/child/' + el.dataset.id; });
   });
