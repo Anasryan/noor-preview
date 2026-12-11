@@ -23,6 +23,16 @@ function esc(t) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// في المشهد بنكتب الاسم اللي المعلم بينادي بيه في الفصل (أول كلمة)، والاسم
+// الكامل بيفضل في القايمة تحت وفي شاشة الطفل. الاسم الطويل بيلف سطرين مش بيتقص.
+const COMPOUND = new Set(['عبد', 'أبو', 'ابو', 'أم', 'ام', 'بن', 'بنت']);
+function shortName(name) {
+  const t = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
+  const w = t.split(' ');
+  if (w.length > 1 && COMPOUND.has(w[0])) return w[0] + ' ' + w[1];
+  return w[0] || t;
+}
+
 export function scoreOf(w) {
   return w.surahs * 100 + w.recitations + w.reviews;
 }
@@ -58,7 +68,7 @@ export function villageHtml(rows, mode) {
       '</div>' +
       '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
         '<span class="v-av" style="width:' + av + 'px;height:' + av + 'px">' + avatarSvg(r.c.avatar, r.c.color, av, r.c.name) + '</span>' +
-        '<span class="v-name">' + esc(r.c.name) + '</span>' +
+        '<span class="v-name">' + esc(shortName(r.c.name)) + '</span>' +
         scoreChip(r, mode) +
       '</div>';
   }).join('');
