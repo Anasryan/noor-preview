@@ -1001,3 +1001,10 @@ body.dark .v-hint{background:rgba(0,0,0,.45)}
 .v-figwrap img.fig-img.fig-sway{animation:figBreatheImg 5.2s ease-in-out infinite,figSwayImg 7.4s ease-in-out infinite}
 @keyframes figSwayImg{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.55deg)}}
 @media (prefers-reduced-motion:reduce){.v-figwrap img.fig-img,.v-figwrap img.fig-img.fig-sway{animation:none}}
+
+/* ===== شاشة ملف الطفل: الشخصية المرسومة واقفة بدل الوش الدايرة ===== */
+.prof-fig{position:relative;display:flex;justify-content:center;align-items:flex-end;height:160px;margin:2px auto 4px}
+.prof-fig img{position:relative;z-index:1;display:block;height:150px;width:auto;transform-origin:50% 100%;animation:figBreatheImg 5.2s ease-in-out infinite}
+.prof-fig::after{content:"";position:absolute;left:50%;bottom:0;width:104px;height:14px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse at center,rgba(60,40,10,.26),rgba(60,40,10,0) 72%)}
+@media (prefers-reduced-motion:reduce){.prof-fig img{animation:none}}

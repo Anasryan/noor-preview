@@ -6,6 +6,7 @@ import * as A from './audio.js';
 import * as Admin from './admin.js';
 import * as L from './learn.js';
 import { avatarSvg, badgeSvg, KIDS } from './avatars.js';
+import { figureImg } from './figureimg.js';
 import { sceneSvg, sceneWideSvg, worldStage } from './scene.js';
 import { worldState } from './world.js';
 import * as VIL from './village.js';
@@ -665,7 +666,7 @@ async function profileScreen(c) {
   app.innerHTML = UI.topbar({ title: 'ملف ' + c.name, back: true }) +
     '<div class="wrap narrow">' +
     '<div class="card" style="text-align:center">' +
-    '<div class="avatar" style="width:96px;height:96px;border-color:' + c.color + '33">' + avatarSvg(c.avatar, c.color, 90, c.name) + '</div>' +
+    '<div class="prof-fig">' + figureImg(c, 150) + '</div>' +
     '<h2>' + UI.esc(c.name) + '</h2>' +
     '<button class="btn ghost sm" data-change-avatar style="margin:2px 0 12px">غيّر شكلي</button>' +
     '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + ((c.points || 0) > 0 ? C.num(c.points) + ' نقطة' : 'لسه بتبدأ') + '</span>' +
