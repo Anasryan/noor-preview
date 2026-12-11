@@ -85,6 +85,7 @@ function clearOverlays() {
 
 async function route() {
   clearOverlays();
+  childNav(null);
   if (!C.S.settings.setupDone) return setupScreen();
   const r = parseHash();
   const p = r.parts;
@@ -95,6 +96,7 @@ async function route() {
   if (p[0] === 'child') {
     const c = C.child(p[1]);
     if (!c) return dashboard();
+    childNav(c, p[2] === 'mushaf' ? 'mushaf' : p[2] === 'review' ? 'review' : p[2] === 'me' ? 'me' : '');
     if (p[2] === 'mushaf') return mushafScreen(c, r.params);
     if (p[2] === 'review') return reviewScreen(c);
     if (p[2] === 'me') return profileScreen(c);
@@ -108,6 +110,34 @@ async function route() {
   if (p[0] === 'supervisor') return Admin.supervisorScreen(r);
   if (p[0] === 'settings') return Admin.settingsScreen(r);
   return dashboard();
+}
+
+
+/* ================= child bottom navigation ================= */
+function childNav(c, active) {
+  let nav = document.getElementById('childnav');
+  if (!c) {
+    if (nav) nav.remove();
+    document.body.classList.remove('has-cnav');
+    return;
+  }
+  if (!nav) {
+    nav = document.createElement('nav');
+    nav.id = 'childnav';
+    nav.className = 'childnav';
+    document.body.appendChild(nav);
+  }
+  const base = '#/child/' + c.id;
+  const items = [
+    { k: '', ic: 'star', t: 'الرئيسية' },
+    { k: 'mushaf', ic: 'book', t: 'المصحف' },
+    { k: 'review', ic: 'review', t: 'المراجعة' },
+    { k: 'me', ic: 'user', t: 'ملفي' }
+  ];
+  nav.innerHTML = items.map(it =>
+    '<a href="' + base + (it.k ? '/' + it.k : '') + '" class="' + (active === it.k ? 'on' : '') + '">' +
+    UI.icon(it.ic) + '<span>' + it.t + '</span></a>').join('');
+  document.body.classList.add('has-cnav');
 }
 
 /* ================= setup ================= */
