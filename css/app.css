@@ -755,6 +755,13 @@ button:active,.tile:active,.badge:active,.wgo:active,.tab:active,.icon-btn:activ
 .av-img{display:block;border-radius:50%;object-fit:cover;object-position:50% 22%;
   background:var(--ivory-200);box-shadow:inset 0 0 0 1px rgba(10,47,41,.08)}
 .avatar .av-img,.avatar img{border-radius:50%}
+.av-wrap{position:relative;display:inline-block;border-radius:50%;overflow:hidden;vertical-align:middle;line-height:0}
+.av-wrap .av-shut{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;
+  object-position:50% 22%;opacity:0;transition:opacity .07s linear;pointer-events:none}
+.av-wrap.blink .av-shut{opacity:1}
+.pick button .av-wrap{display:block;width:100%}
+.hero.compact .hero-face .av-wrap{width:48px!important;height:48px!important}
+@media (prefers-reduced-motion:reduce){.av-wrap .av-shut{transition:none}}
 .av-letter{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:900;
   letter-spacing:0;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.18)}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -813,7 +820,7 @@ body.dark .sw{border-color:var(--card2)}
 
 /* ---------- idle life: nothing on screen sits still ---------- */
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-.avatar,.hero-face,.av-img{animation:breathe 2s ease-in-out infinite;transform-origin:50% 80%}
+.avatar,.hero-face,.av-wrap{animation:breathe 2s ease-in-out infinite;transform-origin:50% 80%}
 .hero-face{animation-duration:2.6s}
 @keyframes cloudDrift{0%{transform:translateX(0)}100%{transform:translateX(-46px)}}
 .clouds .cloud{animation:cloudDrift 26s linear infinite}
@@ -834,7 +841,7 @@ body.dark .sw{border-color:var(--card2)}
 /* weaker devices shorten the travel but never stop it */
 @media (prefers-reduced-motion:reduce){
   .clouds .cloud{animation-duration:60s}
-  .avatar,.hero-face,.av-img,.lanterns .lantern,.hero .star{animation-duration:6s}
+  .avatar,.hero-face,.av-wrap,.lanterns .lantern,.hero .star{animation-duration:6s}
 }
 
 /* ---------- painted worlds: the art is the scene ---------- */

@@ -13,6 +13,15 @@ export const KID_IMG = {
   kb01: 'css/avatars/kb01.webp'
 };
 
+export const KID_SHUT = {
+  kc01: 'css/avatars/kc01-s.webp',
+  kc07: 'css/avatars/kc07-s.webp',
+  kc09: 'css/avatars/kc09-s.webp',
+  kc10: 'css/avatars/kc10-s.webp',
+  kc12: 'css/avatars/kc12-s.webp',
+  kb01: 'css/avatars/kb01-s.webp'
+};
+
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function isKid(key) { return !!KID_IMG[key]; }
@@ -28,8 +37,13 @@ function initial(name) {
 export function avatarSvg(key, color, size = 56, name = '') {
   const src = KID_IMG[key];
   if (src) {
-    return '<img class="av-img" src="' + src + '" width="' + size + '" height="' + size +
-      '" alt="" loading="lazy" decoding="async" style="width:' + size + 'px;height:' + size + 'px">';
+    const shut = KID_SHUT[key] || src;
+    return '<span class="av-wrap">' +
+      '<img class="av-img" src="' + src + '" width="' + size + '" height="' + size +
+      '" alt="" loading="lazy" decoding="async" style="width:' + size + 'px;height:' + size + 'px">' +
+      '<img class="av-shut" src="' + shut + '" width="' + size + '" height="' + size +
+      '" alt="" decoding="async" aria-hidden="true">' +
+      '</span>';
   }
   const bg = color || '#186B57';
   return '<span class="av-letter" style="width:' + size + 'px;height:' + size + 'px;background:' + esc(bg) +
@@ -48,3 +62,24 @@ export function badgeSvg(key, size = 22) {
 }
 
 export const AVATAR_KEYS = KIDS;
+
+// The eyelid: a second frame of the same portrait with the eyes shut, swapped in
+// for 120ms every few seconds. Both frames share the open frame's alignment, so
+// only the eyes change. Nothing else on the face moves.
+let blinkStarted = false;
+export function startBlink() {
+  if (blinkStarted) return;
+  blinkStarted = true;
+  const tick = () => {
+    const wraps = document.querySelectorAll('.av-wrap');
+    wraps.forEach(w => {
+      if (Math.random() < 0.8) {
+        w.classList.add('blink');
+        setTimeout(() => w.classList.remove('blink'), 120);
+      }
+    });
+    setTimeout(tick, 3400 + Math.random() * 3000);
+  };
+  setTimeout(tick, 2000);
+}
+startBlink();
