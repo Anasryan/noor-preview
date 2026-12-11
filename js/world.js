@@ -136,6 +136,11 @@ export function mosqueSvg(s) {
       <stop offset="0" stop-color="#2A1C0C" stop-opacity="0"/><stop offset="1" stop-color="#2A1C0C" stop-opacity=".55"/>
     </linearGradient>
     <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFD98F" stop-opacity=".75"/><stop offset="1" stop-color="#FFD98F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wallFadeG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000"/><stop offset=".09" stop-color="#fff"/>
+      <stop offset=".91" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="wallFade"><rect x="200" y="229" width="400" height="173" fill="url(#wallFadeG)"/></mask>
     <radialGradient id="winGlow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#FFD98F" stop-opacity=".95"/><stop offset="1" stop-color="#FFD98F" stop-opacity="0"/>
     </radialGradient>
@@ -166,7 +171,7 @@ export function mosqueSvg(s) {
 
   <g id="mosque-body">
     ${WORLD_PARTS.wall
-      ? `<g id="wall-main"><image href="${WORLD_PARTS.wall}" x="200" y="229" width="400" height="171" preserveAspectRatio="xMidYMax meet"/></g>`
+      ? `<g id="wall-main" mask="url(#wallFade)"><image href="${WORLD_PARTS.wall}" x="200" y="229" width="400" height="171" preserveAspectRatio="xMidYMax meet"/></g>`
       : `<rect id="wall-main" x="200" y="229" width="400" height="171" rx="3" fill="url(#stoneA)"/>
     <rect x="200" y="229" width="400" height="171" rx="3" fill="url(#rimR)"/>
     <rect x="196" y="221" width="408" height="12" rx="4" fill="url(#stoneB)"/>`}
