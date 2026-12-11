@@ -194,10 +194,21 @@ async function dashboard() {
     const [ck, due, w, streak] = await Promise.all([C.getCheckin(c.id), C.dueReview(c.id), worldState(c.id), C.streakOf(c.id)]);
     rows.push({ c, ck, w, streak, due: due.length, doneCount: childStatus(c, ck) });
   }
-  if (mode === 'grades') rows.sort((a, b) => (b.doneCount - a.doneCount) || (VIL.scoreOf(b.w) - VIL.scoreOf(a.w)));
-  else if (mode === 'hidden') rows.sort((a, b) => String(a.c.name).localeCompare(String(b.c.name), 'ar'));
-  else rows.sort((a, b) => VIL.scoreOf(b.w) - VIL.scoreOf(a.w));
-  rows.forEach((r, i) => { r.rank = i; });
+  // الترتيب بتعادل: اللي شغلهم زي بعض بياخدوا نفس الرقم، واللي بعدهم بياخدوا
+  // رقمهم الصح (١، ١، ٣) مش (١، ٢، ٣).
+  const byName = (a, b) => String(a.c.name).localeCompare(String(b.c.name), 'ar');
+  const keyOf = r => (mode === 'grades' ? r.doneCount : VIL.scoreOf(r.w));
+  if (mode === 'hidden') rows.sort(byName);
+  else rows.sort((a, b) => (keyOf(b) - keyOf(a)) || byName(a, b));
+  let lastKey = null, place = 0;
+  rows.forEach((r, i) => {
+    const k = keyOf(r);
+    if (k !== lastKey) { place = i + 1; lastKey = k; }
+    r.place = place;
+  });
+  // لحد ما حد يسبق، مفيش أرقام خالص: كلهم صفر يبقى مفيش ترتيب يتعرض
+  const nobodyStarted = mode !== 'hidden' && rows.length > 1 && rows.every(r => keyOf(r) === 0);
+  if (nobodyStarted) rows.forEach(r => { r.place = 0; });
 
   app.innerHTML = UI.topbar({
     title: 'نور',

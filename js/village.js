@@ -58,7 +58,7 @@ export function villageHtml(rows, mode) {
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
     const crown = Math.round(Math.min(34, Math.max(22, canvas * 0.16)));
-    const lead = mode !== 'hidden' && i === 0 && scoreOf(r.w) > 0;
+    const lead = mode !== 'hidden' && r.place === 1 && scoreOf(r.w) > 0;
     const av = Math.round(Math.min(56, Math.max(32, step * 0.42)));
     const kw = Math.round(Math.min(120, Math.max(64, step * 1.02)));
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, cx + canvas * 0.14));
@@ -75,7 +75,7 @@ export function villageHtml(rows, mode) {
 
   return '<div class="v-wrap">' +
     '<div class="v-head"><h2>القرية</h2>' +
-      '<span class="v-cap">' + (hidden ? 'كل واحد في مكانه' : 'الترتيب على الشغل المتأكد') + '</span></div>' +
+      '<span class="v-cap">' + (hidden ? 'كل واحد في مكانه' : rows.every(r => !r.place) ? 'لسه محدش بدأ' : 'الترتيب على الشغل المتأكد') + '</span></div>' +
     '<div class="v-scroll' + (scroll ? '' : ' fit') + '"><div class="v-inner" style="width:' + Math.round(W) + 'px;height:' + H + 'px;background-image:url(' + PLATE + ')">' +
       '' +
       plots +
@@ -124,7 +124,7 @@ export function kidRowHtml(r, mode) {
   if (r.w.reviews) bits.push(r.w.reviews + ' مراجعة');
   if (r.due) bits.push('مستني ' + r.due + ' مراجعة');
   if (r.streak > 1) bits.push(r.streak + ' يوم متواصل');
-  const rank = '<span class="v-rank">' + (r.rank + 1) + '</span>';
+  const rank = r.place ? '<span class="v-rank">' + r.place + '</span>' : '';
   return '<button class="vrow" data-id="' + esc(r.c.id) + '">' +
     rank +
     '<span class="vrow-av">' + avatarSvg(r.c.avatar, r.c.color, 44, r.c.name) + '</span>' +
