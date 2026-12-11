@@ -1,6 +1,23 @@
+// The child's world. When painted art exists for a world, the art is the scene and
+// the vector drawing is not used at all; the vectors stay only as the fallback for a
+// world whose art has not been made yet.
+export const WORLD_ART = { night: 'css/worlds/night-bg.webp' };
+
+function worldLayer(kind, complete) {
+  const src = WORLD_ART[kind];
+  if (!src) return null;
+  return '<span class="world' + (complete ? ' complete' : '') + '">' +
+    '<img class="world-img" src="' + src + '" alt="" decoding="async">' +
+    '<i class="world-glow g1"></i><i class="world-glow g2"></i>' +
+    (complete ? '<i class="world-spark w1"></i><i class="world-spark w2"></i><i class="world-spark w3"></i>' : '') +
+    '</span>';
+}
+
 // The child's place: a dusk courtyard drawn as inline SVG. No images, no fonts, ~2KB.
 // Everything that moves is triggered by state, never by a timer.
 export function sceneSvg(complete) {
+  const art = worldLayer('night', complete);
+  if (art) return art;
   const stars = [[40, 26], [86, 16], [128, 34], [214, 18], [268, 30], [318, 20], [160, 12]];
   return `<svg class="scene" viewBox="0 0 360 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
@@ -81,6 +98,8 @@ export function sceneSvg(complete) {
 
 // The same courtyard composed for a short wide band (landscape hero).
 export function sceneWideSvg(complete) {
+  const art = worldLayer('night', complete);
+  if (art) return art;
   const stars = [[186, 28], [232, 16], [286, 34], [340, 14], [392, 30], [446, 18], [498, 34], [520, 16]];
   return `<svg class="scene" viewBox="0 0 720 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
   <defs>
