@@ -199,17 +199,19 @@ async function dashboard() {
   rows.forEach((r, i) => { r.rank = i; });
 
   app.innerHTML = UI.topbar({
-    title: 'نور — رحلة الحفظ',
+    title: 'نور',
+    sub: 'رحلة الحفظ',
     actions: [
       '<button class="icon-btn" data-t title="حساب المعلم" aria-label="حساب المعلم">' + UI.icon('lock') + '</button>',
-      '<button class="icon-btn" data-s title="حساب المشرف" aria-label="حساب المشرف">' + UI.icon('shield') + '</button>',
-      '<button class="icon-btn" data-set title="الإعدادات" aria-label="الإعدادات">' + UI.icon('gear') + '</button>'
+      '<button class="icon-btn" data-s title="حساب المشرف" aria-label="حساب المشرف">' + UI.icon('shield') + '</button>'
     ]
   }) +
   (kids.length
     ? VIL.villageHtml(rows, mode) +
       '<div class="wrap narrow"><h2 class="section-title">كل طفل لوحده</h2><div class="vlist">' +
-        rows.map(r => VIL.kidRowHtml(r, mode)).join('') + '</div></div>'
+        rows.map(r => VIL.kidRowHtml(r, mode)).join('') +
+        '<button class="vrow" data-set><span class="vrow-t"><b>الإعدادات</b><span>لوحة الترتيب، الوضع الليلي، وحسابات المعلم والمشرف</span></span><span class="vrow-go">‹</span></button>' +
+      '</div></div>'
     : '<div class="wrap"><div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>لسه مفيش أطفال</h2><p class="sub">ادخل بحساب المعلم وأضف أول طفل.</p><div style="height:14px"></div><button class="btn" data-t>دخول المعلم</button></div></div>');
 
   app.querySelectorAll('[data-id]').forEach(el => {

@@ -1,18 +1,20 @@
 // القرية: الشاشة الجماعية.
 //
-// المشهد واحد لكل الأطفال، مش كارت لكل واحد. كل طفل له أرضه على نفس المصطبة،
+// مشهد واحد لكل الأطفال، مش كارت لكل واحد. كل طفل له أرضه على نفس المصطبة،
 // والمبنى بتاعه هو تقييمه: كل سورة متأكدة بتوسّع البيت، كل مراجعة مؤكدة بتولّع
 // فانوس، وكل جزء بيطوّل المأذنة. الترتيب من اليمين للشمال على حسب الشغل المتأكد،
-// وأول واحد عليه تاج دهبي. لو المعلم قافل لوحة الترتيب، مفيش ترتيب ومفيش أرقام.
+// وأول واحد عليه تاج دهبي قاعد على القبة. لو المعلم قافل لوحة الترتيب، مفيش
+// ترتيب ومفيش أرقام ومفيش تاج.
+//
+// القرية بتتقاس على عرض الشاشة: كل الأطفال في مشهد واحد من غير سحب لحد ٦ أطفال،
+// وأكتر من كده بيتسحب.
 import { avatarSvg, badgeSvg } from './avatars.js';
 import { mosqueSvg } from './world.js';
 
 const PLATE = 'css/worlds/night-plate.webp';
-const STEP = 252;          // مسافة بين طفل وطفل
-const PAD = 70;            // فراغ في أول وآخر المشهد
-const H = 390;             // ارتفاع المشهد
-const GROUND = 272;        // خط الأرض اللي المبانين بتقف عليه
-const PLATE_GROUND = 505;  // خط الأرض في صورة الخلفية (من ٩٠٠)
+const H = 340;              // ارتفاع المشهد
+const PLATE_GROUND = 505;   // خط الأرض في صورة الخلفية (من ٩٠٠)
+const FIT_MAX = 6;          // لحد كام طفل المشهد بيوسعهم من غير سحب
 
 export function scoreOf(w) {
   return w.surahs * 100 + w.recitations + w.reviews;
@@ -20,21 +22,35 @@ export function scoreOf(w) {
 
 export function villageHtml(rows, mode) {
   const n = rows.length;
-  const W = Math.max(900, n * STEP + PAD * 2);
-  const scale = W / 1600;
-  const plateTop = GROUND - PLATE_GROUND * scale;
+  const vw = Math.min(Math.max(window.innerWidth || 360, 320), 560);
+  const scroll = n > FIT_MAX;
+  const W = scroll ? n * 152 : vw;
+  const PAD = scroll ? 26 : Math.round(vw * 0.03);
+  const step = scroll ? 152 : (W - PAD * 2) / n;
+  // الخلفية بتتغطى على المشهد (cover) فخط الأرض بيتحسب من التغطية نفسها
+  const scale = Math.max(W / 1600, H / 900);
+  const plateTop = (H - 900 * scale) / 2;
+  const GROUND = plateTop + PLATE_GROUND * scale;
 
   const plots = rows.map((r, i) => {
-    const w = Math.round(300 + Math.min(80, r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6));
-    const cx = W - PAD - i * STEP - STEP / 2;
-    const top = GROUND - w / 2;
+    const grow = Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
+    const canvas = Math.min(400, Math.max(96, step * (1.55 + 0.45 * grow)));
+    const cx = W - PAD - i * step - step / 2;
+    const top = GROUND - canvas / 2;
+    const ph = canvas * 0.625;
+    const domeLift = Math.min(26, r.w.juz * 6);
+    const apex = top + ((39 - domeLift) / 500) * ph;
+    const crown = Math.round(Math.min(32, Math.max(20, canvas * 0.15)));
     const lead = mode !== 'hidden' && i === 0 && scoreOf(r.w) > 0;
-    return '<div class="v-plot" data-id="' + r.c.id + '" style="left:' + (cx - w / 2) + 'px;top:' + top + 'px;width:' + w + 'px">' +
-        (lead ? '<span class="v-crown" style="top:' + Math.round(w * 0.049 - 30) + 'px">' + badgeSvg('crown', 34) + '</span>' : '') +
+    const av = Math.round(Math.min(56, Math.max(32, step * 0.42)));
+    const kw = Math.round(Math.min(120, Math.max(64, step * 1.02)));
+    const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, cx + canvas * 0.14));
+    return '<div class="v-plot" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
+        (lead ? '<span class="v-crown" style="margin-left:' + Math.round(canvas * 0.02) + 'px;top:' + Math.round(apex - crown + 8 - top) + 'px">' + badgeSvg('crown', crown) + '</span>' : '') +
         mosqueSvg(r.w) +
       '</div>' +
-      '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + (cx + Math.round(w * 0.20)) + 'px;top:' + (GROUND - 8) + 'px">' +
-        '<span class="v-av">' + avatarSvg(r.c.avatar, r.c.color, 58, r.c.name) + '</span>' +
+      '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
+        '<span class="v-av" style="width:' + av + 'px;height:' + av + 'px">' + avatarSvg(r.c.avatar, r.c.color, av, r.c.name) + '</span>' +
         '<span class="v-name">' + r.c.name + '</span>' +
         scoreChip(r, mode) +
       '</div>';
@@ -43,8 +59,8 @@ export function villageHtml(rows, mode) {
   return '<div class="v-wrap">' +
     '<div class="v-head"><h2>القرية</h2>' +
       '<span class="v-cap">' + (mode === 'hidden' ? 'كل واحد في مكانه' : 'الترتيب على الشغل المتأكد') + '</span></div>' +
-    '<div class="v-scroll"><div class="v-inner" style="width:' + W + 'px;height:' + H + 'px">' +
-      '<img class="v-plate" src="' + PLATE + '" alt="" decoding="async" style="width:' + W + 'px;top:' + Math.round(plateTop) + 'px">' +
+    '<div class="v-scroll' + (scroll ? '' : ' fit') + '"><div class="v-inner" style="width:' + Math.round(W) + 'px;height:' + H + 'px;background-image:url(' + PLATE + ')">' +
+      '' +
       plots +
     '</div></div></div>';
 }

@@ -923,17 +923,18 @@ body.dark .hero-name{color:var(--ink)}
 .v-head h2{font-size:22px;font-weight:900;margin:0}
 .v-cap{color:var(--muted);font-size:13px}
 .v-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.v-scroll.fit{overflow:hidden}
 .v-scroll::-webkit-scrollbar{display:none}
-.v-inner{position:relative;overflow:hidden}
+.v-inner{position:relative;overflow:hidden;background-size:cover;background-position:center center;background-repeat:no-repeat}
 .v-plate{position:absolute;left:0;display:block;pointer-events:none}
 .v-plot{position:absolute;pointer-events:none}
 .v-plot .mosque{width:100%;height:auto;display:block}
 .v-crown{position:absolute;left:50%;transform:translateX(-50%);filter:drop-shadow(0 3px 6px rgba(90,60,10,.45))}
-.v-kid{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:132px;pointer-events:none}
+.v-kid{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
 .v-av{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--ivory-50);
   box-shadow:0 3px 10px rgba(60,40,10,.40),0 0 0 3px rgba(255,251,240,.9);display:block}
-.v-name{font-size:13px;font-weight:800;color:#2C2110;background:rgba(255,250,240,.95);border-radius:999px;padding:1px 10px;box-shadow:0 2px 6px rgba(40,25,5,.22)}
-.v-score{font-size:12px;font-weight:700;color:#2C2110;background:rgba(255,248,232,.94);border-radius:999px;padding:2px 9px;box-shadow:0 2px 6px rgba(40,25,5,.28)}
+.v-name{font-size:12px;font-weight:800;color:#2C2110;background:rgba(255,250,240,.95);border-radius:999px;padding:1px 10px;box-shadow:0 2px 6px rgba(40,25,5,.22)}
+.v-score{font-size:11px;font-weight:700;color:#2C2110;background:rgba(255,248,232,.94);border-radius:999px;padding:2px 9px;box-shadow:0 2px 6px rgba(40,25,5,.28)}
 .v-score b{font-size:13px}
 .v-hint{position:absolute;left:14px;bottom:10px;font-size:11px;color:rgba(255,248,232,.9);
   background:rgba(18,38,31,.45);padding:3px 10px;border-radius:999px}
