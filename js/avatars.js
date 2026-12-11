@@ -5,12 +5,12 @@
 export const KIDS = ['kc01', 'kc07', 'kc09', 'kc10', 'kc12', 'kb01'];
 
 export const KID_IMG = {
-  kc01: 'img/avatars/kc01.webp',
-  kc07: 'img/avatars/kc07.webp',
-  kc09: 'img/avatars/kc09.webp',
-  kc10: 'img/avatars/kc10.webp',
-  kc12: 'img/avatars/kc12.webp',
-  kb01: 'img/avatars/kb01.webp'
+  kc01: 'css/avatars/kc01.webp',
+  kc07: 'css/avatars/kc07.webp',
+  kc09: 'css/avatars/kc09.webp',
+  kc10: 'css/avatars/kc10.webp',
+  kc12: 'css/avatars/kc12.webp',
+  kb01: 'css/avatars/kb01.webp'
 };
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
