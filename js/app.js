@@ -403,14 +403,20 @@ async function mushafScreen(c, params) {
     '<div class="wrap">' +
     '<div class="mushaf-shell">' +
     '<div class="mushaf-toolbar">' +
-    '<button class="btn sm ghost" data-prev>›</button>' +
-    '<input class="input" style="width:90px;text-align:center" data-pageinput value="' + C.num(page) + '">' +
-    '<span class="toolbar-note">من ٦٠٤</span>' +
-    '<button class="btn sm ghost" data-next>‹</button>' +
-    '<span class="grow"></span>' +
-    '<select class="input" style="width:auto" data-surah><option value="">اذهب لسورة…</option>' + surahOptions + '</select>' +
+    '<div class="mt-row mt-page">' +
+    '<button class="btn sm ghost" data-prev aria-label="الصفحة السابقة">›</button>' +
+    '<input class="input mt-input" inputmode="numeric" data-pageinput value="' + C.num(page) + '" aria-label="رقم الصفحة">' +
+    '<span class="toolbar-note">من ' + C.num(604) + '</span>' +
+    '<button class="btn sm ghost" data-next aria-label="الصفحة التالية">‹</button>' +
+    '</div>' +
+    '<div class="mt-row mt-actions">' +
+    '<select class="input mt-select" data-surah><option value="">اذهب لسورة…</option>' + surahOptions + '</select>' +
     '<button class="btn sm sky" data-listen>' + UI.icon('play') + ' اسمع</button>' +
-    '<button class="btn sm gold" data-dl>' + UI.icon('download') + ' تحميل الصوت</button>' +
+    '<button class="btn sm gold" data-dl>' + UI.icon('download') + ' الصوت</button>' +
+    '</div>' +
+    '</div>' +
+    '<div class="scrub-wrap"><span class="scrub-label" data-scrub-label hidden></span>' +
+    '<input class="scrub" type="range" min="1" max="604" step="1" value="' + C.num(page) + '" data-scrub aria-label="انتقل لصفحة">' +
     '</div>' +
     '<div class="page-frame" data-frame></div>' +
     '<p class="hint" data-audionote style="margin:0"></p>' +
@@ -442,9 +448,43 @@ async function mushafScreen(c, params) {
       })
     });
     app.querySelectorAll('[data-pageinput]').forEach(i => i.value = C.num(page));
+    if (scrub && Number(scrub.value) !== page) scrub.value = String(page);
     const st = app.querySelector('[data-status]');
     if (st) st.textContent = 'صفحة ' + C.num(page) + ' • جزء ' + C.num(C.juzOfAyah(C.pageAyahs(page)[0].s, C.pageAyahs(page)[0].a));
   }
+  /* شريط الصفحات: السحب مابيرسمش صفحة. بنحرّك المؤشر والرقم بس، والصفحة بتتحمّل مرة واحدة عند السيب. */
+  const scrub = app.querySelector('[data-scrub]');
+  const scrubLabel = app.querySelector('[data-scrub-label]');
+  let scrubRaf = 0, scrubTimer = 0, scrubTarget = page;
+  function scrubPaint() {
+    scrubRaf = 0;
+    const v = Number(scrub.value);
+    scrubTarget = v;
+    if (scrubLabel) {
+      scrubLabel.hidden = false;
+      scrubLabel.textContent = 'صفحة ' + C.num(v) + (C.pageAyahs(v).length ? ' • ' + C.surahName(C.pageAyahs(v)[0].s) : '');
+    }
+  }
+  if (scrub) {
+    scrub.value = String(page);
+    scrub.addEventListener('input', () => {
+      if (scrubTimer) { clearTimeout(scrubTimer); scrubTimer = 0; }
+      if (!scrubRaf) scrubRaf = requestAnimationFrame(scrubPaint);
+    });
+    const commit = () => {
+      if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; scrubPaint(); }
+      if (scrubTimer) clearTimeout(scrubTimer);
+      scrubTimer = setTimeout(() => {
+        scrubTimer = 0;
+        if (scrubLabel) scrubLabel.hidden = true;
+        if (scrubTarget !== page) goto(scrubTarget);
+      }, 120);
+    };
+    scrub.addEventListener('change', commit);
+    scrub.addEventListener('pointerup', commit);
+    scrub.addEventListener('pointercancel', () => { if (scrubLabel) scrubLabel.hidden = true; });
+  }
+
   function goto(p) {
     page = Math.min(604, Math.max(1, p));
     highlight = null;
