@@ -94,7 +94,8 @@ async function route() {
     if (p[2] === 'review') return reviewScreen(c);
     if (p[2] === 'me') return profileScreen(c);
     if (p[2] === 'adab') return p[3] === 'all' ? L.adabListScreen(c) : L.adabScreen(c, r.params);
-    if (p[2] === 'deeds') return D.deedsScreen(c);
+    if (p[2] === 'deeds') return p[3] === 'tasbeeh' ? D.tasbeehScreen(c) : p[3] === 'private' ? D.privateScreen(c) : D.deedsScreen(c);
+    if (p[2] === 'hadith') return L.hadithOfDay(c);
     if (p[2] === 'nawawi') return p[3] === 'exam' ? L.nawawiExamScreen(c) : p[3] ? L.nawawiDetailScreen(c, p[3]) : L.nawawiScreen(c);
     return childHome(c);
   }
@@ -216,6 +217,8 @@ async function childHome(c) {
   const due = await C.dueReview(c.id, today);
   const streak = await C.streakOf(c.id);
   const conf = await C.confirmFor(c.id, today);
+  const recited = !!(conf && conf.tasmeeStatus && conf.tasmeeStatus !== 'none');
+  const target = newA ? newA.from : (due[0] ? { s: due[0].s, a: due[0].a } : c.pos);
   const doneCount = [ck.newDone, ck.reviewDone, ck.homeworkDone].filter(Boolean).length;
   const anyPlan = !!newA || due.length > 0;
   const kind = !anyPlan ? 'ontrack' : doneCount === 3 ? 'ahead' : doneCount === 0 ? 'start' : 'ontrack';
@@ -254,13 +257,17 @@ async function childHome(c) {
     '</div>' +
 
     '<div class="tiles">' +
-    '<button class="tile" data-mushaf><span class="tile-ic">' + UI.icon('book') + '</span><span>المصحف</span></button>' +
-    '<button class="tile" data-nawawi><span class="tile-ic">' + UI.icon('list') + '</span><span>الأربعين</span></button>' +
+    '<button class="tile" data-listen><span class="tile-ic">' + UI.icon('play') + '</span><span>اسمع الآية</span></button>' +
+    '<button class="tile" data-recited><span class="tile-ic">' + UI.icon('check') + '</span><span>' + (recited ? 'سمّعت ✓' : 'سمّعت') + '</span></button>' +
     '</div>' +
     '<div class="tiles three">' +
     '<button class="tile small" data-adab><span class="tile-ic">' + UI.icon('pen') + '</span><span>نية وأدب</span></button>' +
+    '<button class="tile small" data-hadith><span class="tile-ic">' + UI.icon('list') + '</span><span>حديث النهارده</span></button>' +
+    '<button class="tile small" data-tasbeeh><span class="tile-ic">' + UI.icon('star') + '</span><span>سبّح</span></button>' +
+    '</div>' +
+    '<div class="tiles" style="margin-top:12px">' +
     '<button class="tile small" data-deeds><span class="tile-ic">' + UI.icon('heart') + '</span><span>حاجة حلوة</span></button>' +
-    '<button class="tile small" data-me><span class="tile-ic">' + UI.icon('chart') + '</span><span>ملفي</span></button>' +
+    '<button class="tile small" data-mushaf><span class="tile-ic">' + UI.icon('book') + '</span><span>المصحف</span></button>' +
     '</div>' +
     '<p class="hint" style="text-align:center;margin-top:14px">' +
       ((c.points || 0) > 0 ? 'عندك ' + C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ') +
@@ -279,7 +286,21 @@ async function childHome(c) {
   };
   app.querySelector('[data-next]').addEventListener('click', goNext);
   app.querySelector('[data-mushaf]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(c.pos.s, c.pos.a); });
-  app.querySelector('[data-nawawi]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/nawawi'; });
+  app.querySelector('[data-listen]').addEventListener('click', () => {
+    location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(target.s, target.a) + '&hl=' + target.s + ':' + target.a + '&play=1';
+  });
+  app.querySelector('[data-hadith]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/hadith'; });
+  app.querySelector('[data-tasbeeh]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds/tasbeeh'; });
+  app.querySelector('[data-recited]').addEventListener('click', async () => {
+    const cur = await C.getCheckin(c.id, today);
+    if (recited) { UI.toast('المعلم شاف إنك سمّعت'); return; }
+    cur.newDone = true;
+    await C.saveCheckin(cur);
+    await C.setConfirm(c.id, today, 'tasmee', 'pending', '');
+    await C.award(c, 'new', C.POINTS.new, today);
+    UI.toast('تمام! المعلم هيتأكد منك');
+    childHome(c);
+  });
   app.querySelector('[data-adab]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/adab'; });
   app.querySelector('[data-deeds]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds'; });
   app.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/me'; }));
@@ -298,39 +319,58 @@ function summariseDue(due) {
 async function reviewScreen(c) {
   const today = C.today();
   const due = await C.dueReview(c.id, today);
-  const groups = new Map();
-  for (const r of due) {
-    if (!groups.has(r.s)) groups.set(r.s, []);
-    groups.get(r.s).push(r.a);
-  }
-  app.innerHTML = UI.topbar({ title: 'مراجعة ' + c.name, back: true }) +
-    '<div class="wrap narrow">' +
-    (due.length ? '<div class="card"><h2>عندك ' + C.arNum(due.length) + ' آية للمراجعة النهارده</h2><p class="sub">اضغط على أي سورة تفتح صفحتها في المصحف.</p></div>' +
-      '<div class="plan" style="margin-top:14px">' + [...groups.entries()].map(([s, arr]) =>
-        '<div class="plan-item" data-open="' + s + '" data-a="' + Math.min(...arr) + '"><span class="emoji">📄</span><div class="plan-body"><div class="plan-title">سورة ' + C.surahName(s) + '</div><div class="plan-note">الآيات ' + C.arNum(Math.min(...arr)) + ' — ' + C.arNum(Math.max(...arr)) + ' (' + C.arNum(arr.length) + ')</div></div></div>'
-      ).join('') + '</div>' +
-      '<button class="btn block" style="margin-top:18px" data-finish>خلصت المراجعة</button>'
-      : '<div class="empty"><div class="big">' + UI.icon('check') + '</div><h2>مفيش مراجعة النهارده</h2><p class="sub">كله متظبط، ربنا يبارك.</p></div>') +
-    '</div>';
+  let i = 0;
 
-  app.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => {
-    const s = Number(el.dataset.open), a = Number(el.dataset.a);
-    location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(s, a) + '&hl=' + s + ':' + a;
-  }));
-  const fin = app.querySelector('[data-finish]');
-  if (fin) fin.addEventListener('click', async () => {
-    const ok = await UI.confirmDialog('خلصت المراجعة؟', 'هنعلّم على مراجعة النهارده وتاخد نقاطها.', 'أيوه خلصت');
-    if (!ok) return;
-    await C.completeReview(c.id, due, today);
-    const cur = await C.getCheckin(c.id, today);
-    if (!cur.reviewDone) {
-      cur.reviewDone = true;
-      await C.saveCheckin(cur);
-      await C.award(c, 'review', C.POINTS.review, today);
-    }
-    UI.toast('+١٠ نقاط للمراجعة');
-    location.hash = '#/child/' + c.id;
-  });
+  if (!due.length) {
+    app.innerHTML = UI.topbar({ title: 'المراجعة', back: true }) +
+      '<div class="wrap narrow"><div class="empty"><div class="big">' + UI.icon('check') + '</div><h2>مفيش مراجعة النهارده</h2><p class="sub">كله متظبط، ربنا يبارك.</p></div></div>';
+    return;
+  }
+
+  const draw = () => {
+    const x = due[i];
+    app.innerHTML = UI.topbar({ title: 'المراجعة', back: true }) +
+      '<div class="wrap narrow">' +
+      '<div class="card" style="text-align:center">' +
+      '<div class="pill">' + C.arNum(i + 1) + ' من ' + C.arNum(due.length) + '</div>' +
+      '<h2 style="margin:12px 0 6px">سورة ' + C.surahName(x.s) + '</h2>' +
+      '<p class="sub" style="margin-bottom:14px">آية ' + C.arNum(x.a) + '</p>' +
+      '<p style="font-family:var(--quran);font-size:28px;line-height:2.1;direction:rtl">' + C.ayahText(x.s, x.a) + '</p>' +
+      '</div>' +
+      '<button class="cta" data-play>' + UI.icon('play') + '<span>اسمع</span></button>' +
+      '<div class="btn-row" style="margin-top:12px">' +
+      '<button class="btn ghost" data-prev ' + (i === 0 ? 'disabled' : '') + '>اللي قبلها</button>' +
+      (i === due.length - 1
+        ? '<button class="btn" data-finish>خلصت المراجعة</button>'
+        : '<button class="btn" data-next>اللي بعدها</button>') +
+      '</div>' +
+      '<button class="btn ghost block" style="margin-top:18px" data-open>شوفها في المصحف</button>' +
+      '</div>';
+
+    app.querySelector('[data-play]').addEventListener('click', () => {
+      A.playAyah(x.s, x.a, { onEnd: () => {}, onError: () => UI.toast('الصوت مش متحمّل على الجهاز. حمّل صوت السورة الأول.') });
+    });
+    app.querySelector('[data-open]').addEventListener('click', () => {
+      location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(x.s, x.a) + '&hl=' + x.s + ':' + x.a;
+    });
+    const prev = app.querySelector('[data-prev]');
+    if (prev && i > 0) prev.addEventListener('click', () => { i--; draw(); });
+    const next = app.querySelector('[data-next]');
+    if (next) next.addEventListener('click', () => { i++; draw(); });
+    const fin = app.querySelector('[data-finish]');
+    if (fin) fin.addEventListener('click', async () => {
+      await C.completeReview(c.id, due, today);
+      const cur = await C.getCheckin(c.id, today);
+      if (!cur.reviewDone) {
+        cur.reviewDone = true;
+        await C.saveCheckin(cur);
+        await C.award(c, 'review', C.POINTS.review, today);
+      }
+      UI.toast('خلصت المراجعة، ربنا يبارك فيك');
+      location.hash = '#/child/' + c.id;
+    });
+  };
+  draw();
 }
 
 /* ================= mushaf ================= */
@@ -460,6 +500,15 @@ async function mushafScreen(c, params) {
   });
 
   draw();
+
+  // Arriving from the child's "اسمع الآية" button: start the ayah straight away
+  if (params.get('play') === '1' && highlight) {
+    const h = highlight;
+    A.playAyah(h.s, h.a, {
+      onEnd: () => {},
+      onError: () => UI.toast('الصوت مش متحمّل على الجهاز. حمّل صوت السورة الأول عشان تسمع من غير إنترنت.')
+    });
+  }
 
   // Tell the truth about offline audio: a surah that was never downloaded cannot play offline
   (async () => {

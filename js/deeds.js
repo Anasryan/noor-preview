@@ -143,22 +143,14 @@ export async function deedsScreen(c) {
       '<div class="plan-body"><div class="plan-title" style="font-size:16px;font-weight:600">' + UI.esc(s) + '</div></div></div>').join('') +
     '</div></div>' +
 
-    '<h2 class="section-title">سبّح</h2>' +
-    '<div class="card">' + DHIKR.map(d =>
-      '<div style="border-bottom:1px solid var(--line);padding:10px 0">' +
-      '<div style="display:flex;align-items:center;gap:10px">' +
-      '<div style="flex:1"><div style="font-size:20px">' + d.text + '</div>' +
-      '<div class="hint">عدّيت ' + C.arNum(dhikrCounts[d.id]) + ' مرة، والهدف ' + C.arNum(d.target) + '</div></div>' +
-      '<button class="btn sm ghost" data-quick="' + d.id + '">سجّل مرة</button>' +
-      '<button class="btn sm" data-count="' + d.id + '">عدّ</button>' +
-      '</div></div>').join('') +
-    '</div>' +
-
     '<h2 class="section-title">عمل حلو عملته</h2>' +
     '<div class="card"><p class="sub">اكتب أي حاجة حلوة عملتها النهارده.</p>' +
     '<div class="row" style="margin-top:10px"><input class="input" data-note placeholder="مثال: ساعدت صاحبي"></div>' +
     '<button class="btn block" style="margin-top:10px" data-add>ضيف</button></div>' +
-    '<div data-private></div>' +
+    '<div class="btn-row" style="margin-top:14px">' +
+    '<button class="btn ghost" data-goto-tasbeeh>' + 'سبّح' + '</button>' +
+    '<button class="btn ghost" data-goto-private>حاجة لنفسي</button>' +
+    '</div>' +
     '</div>';
 
   app.querySelectorAll('[data-sunnah]').forEach(el => el.addEventListener('click', async () => {
@@ -185,7 +177,8 @@ export async function deedsScreen(c) {
 
   app.querySelectorAll('[data-count]').forEach(b => b.addEventListener('click', () => counterModal(c, DHIKR.find(x => x.id === b.dataset.count))));
 
-  renderPrivate(app.querySelector('[data-private]'), c);
+  app.querySelector('[data-goto-tasbeeh]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds/tasbeeh'; });
+  app.querySelector('[data-goto-private]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds/private'; });
 
   app.querySelector('[data-add]').addEventListener('click', async () => {
     const note = app.querySelector('[data-note]').value.trim();
@@ -195,6 +188,48 @@ export async function deedsScreen(c) {
     UI.toast('اتكتبت لك');
     deedsScreen(c);
   });
+}
+
+export async function tasbeehScreen(c) {
+  const today = C.today();
+  const done = await deedsFor(c.id, today);
+  const counts = {};
+  for (const d of DHIKR) counts[d.id] = done.filter(x => x.kind === 'tasbeeh' && x.ref === d.id).reduce((a, b) => a + (b.count || 0), 0);
+  let cur = DHIKR[0];
+
+  const paint = () => {
+    app.innerHTML = UI.topbar({ title: 'سبّح', back: true }) +
+      '<div class="wrap narrow">' +
+      '<div class="chips" style="justify-content:center;margin-bottom:14px">' +
+      DHIKR.map(d => '<button class="chip ' + (d.id === cur.id ? 'on' : '') + '" data-pick="' + d.id + '">' + d.text + '</button>').join('') +
+      '</div>' +
+      '<div class="card" style="text-align:center">' +
+      '<div style="font-size:26px;margin-bottom:6px">' + cur.text + '</div>' +
+      '<div style="font-size:52px;font-weight:900;color:var(--green)" data-n>' + C.arNum(counts[cur.id]) + '</div>' +
+      '<p class="hint">الهدف ' + C.arNum(cur.target) + '</p>' +
+      '<button class="cta" style="width:150px;height:150px;border-radius:50%;margin:18px auto 0;font-size:34px;padding:0" data-tap>+</button>' +
+      '</div>' +
+      '<p class="hint" style="text-align:center;margin-top:14px">دوس على الدايرة كل ما تسبّح، وبيتسجل لوحده.</p>' +
+      '</div>';
+
+    app.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+      cur = DHIKR.find(x => x.id === b.dataset.pick);
+      paint();
+    }));
+    app.querySelector('[data-tap]').addEventListener('click', async () => {
+      counts[cur.id]++;
+      app.querySelector('[data-n]').textContent = C.arNum(counts[cur.id]);
+      await addDeed(c.id, 'tasbeeh', cur.id, 1, today);
+      await setTasbeeh(c.id, cur.id, (await getTasbeeh(c.id, cur.id)) + 1);
+      await C.award(c, 'tasbeeh', 1, today + '-' + Math.floor(Date.now() / 60000));
+    });
+  };
+  paint();
+}
+
+export async function privateScreen(c) {
+  app.innerHTML = UI.topbar({ title: 'حاجة لنفسي', back: true }) + '<div class="wrap narrow"><div data-private></div></div>';
+  renderPrivate(app.querySelector('[data-private]'), c);
 }
 
 function counterModal(c, dhikr) {

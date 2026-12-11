@@ -149,6 +149,38 @@ export async function adabListScreen(c) {
 }
 
 /* ---------------- الأربعين النووية ---------------- */
+
+/* حديث النهارده: واحد بس، مفتوح على طول — الطفل مش بيدور في الأربعين */
+export async function hadithOfDay(c) {
+  const list = await loadNawawi();
+  const d = new Date();
+  const start = new Date(d.getFullYear(), 0, 0);
+  const doy = Math.floor((d - start) / 86400000);
+  const h = list[doy % list.length];
+  app.innerHTML = UI.topbar({ title: 'حديث النهارده', back: true }) +
+    '<div class="wrap narrow">' +
+    '<div class="card">' +
+    '<div class="pill">الحديث ' + C.arNum(h.n) + ' من ' + C.arNum(list.length) + '</div>' +
+    '<p style="font-size:19px;line-height:2.05;margin-top:10px">' + UI.esc(h.text) + '</p>' +
+    (h.source ? '<p class="hint" style="border-top:1px solid var(--line);padding-top:10px;margin-top:12px">' + UI.esc(h.source) + '</p>' : '') +
+    '</div>' +
+    '<div class="btn-row" style="margin-top:14px">' +
+    '<button class="btn ghost" data-big>كبّر الخط</button>' +
+    '<button class="btn ghost" data-all>كل الأربعين</button>' +
+    '<button class="btn" data-exam>امتحن نفسك</button>' +
+    '</div>' +
+    '<p class="hint" style="margin-top:10px">بكرة هيجي حديث تاني لوحده.</p>' +
+    '</div>';
+  let big = false;
+  app.querySelector('[data-big]').addEventListener('click', e => {
+    big = !big;
+    app.querySelector('.card p').style.fontSize = big ? '23px' : '19px';
+    e.target.textContent = big ? 'صغّر الخط' : 'كبّر الخط';
+  });
+  app.querySelector('[data-all]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/nawawi'; });
+  app.querySelector('[data-exam]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/nawawi/exam'; });
+}
+
 export async function nawawiScreen(c) {
   const list = await loadNawawi();
   app.innerHTML = UI.topbar({ title: 'الأربعين النووية', back: true }) +

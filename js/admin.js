@@ -46,58 +46,134 @@ function gate(role, title, sub) {
 /* ================= teacher ================= */
 export async function teacherScreen(r) {
   if (C.S.session.role !== 'teacher') return gate('teacher', 'حساب المعلم', 'هنا بتضيف الأطفال، تحدد الحفظ والواجب، وتقيّم التسميع.');
-  const tab = r.params.get('tab') || 'children';
-  const tabs = [
-    ['children', 'الأطفال'],
-    ['plan', 'الحفظ والواجب'],
-    ['tasmee', 'التسميع'],
-    ['follow', 'المتابعة']
-  ];
+  const today = C.today();
+  const kids = C.S.children;
+
+  const rows = [];
+  for (const c of kids) {
+    const ck = await C.getCheckin(c.id, today);
+    const conf = await C.confirmFor(c.id, today);
+    const ev = (await C.evalsFor(c.id)).find(e => e.date === today);
+    const assigns = await C.assignmentsFor(c.id, today);
+    const newA = assigns.filter(a => a.type === 'new').slice(-1)[0] || null;
+    rows.push({ c, ck, conf, ev, newA, done: [ck.newDone, ck.reviewDone, ck.homeworkDone].filter(Boolean).length });
+  }
+  const late = rows.filter(r => r.done < 3);
+  const needGrade = rows.filter(r => !r.ev && r.ck.newDone);
+
   app.innerHTML = UI.topbar({
     title: 'حساب المعلم',
     back: true,
     actions: ['<button class="icon-btn" data-out title="خروج">' + UI.icon('out') + '</button>']
   }) +
   '<div class="wrap">' +
-  '<div class="tabs">' + tabs.map(t => '<button class="tab ' + (t[0] === tab ? 'active' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
-  '<div data-body style="margin-top:16px"></div>' +
+  '<div class="card">' +
+  '<div style="display:flex;align-items:center;gap:10px">' +
+  '<h2 style="flex:1;margin:0">النهارده ' + C.prettyDate(today) + '</h2>' +
+  '<button class="btn" data-add>' + UI.icon('plus') + ' طفل</button>' +
+  '</div>' +
+  '<p class="sub" style="margin-top:8px">' + (kids.length ? C.arNum(rows.length - late.length) + ' من ' + C.arNum(rows.length) + ' خلّصوا' + (needGrade.length ? ' • ' + C.arNum(needGrade.length) + ' مستنيين تسميع' : '') : 'ضيف أول طفل عشان تبدأ') + '</p>' +
+  (late.length ? '<p class="hint" style="margin-top:6px">لسه: ' + late.map(r => UI.esc(r.c.name)).join('، ') + '</p>' : '') +
+  '</div>' +
+  (kids.length ? '<div style="margin-top:14px">' + rows.map(r =>
+    '<div class="card" style="margin-bottom:10px">' +
+    '<div style="display:flex;align-items:center;gap:12px">' +
+    '<div class="avatar sm">' + avatarSvg(r.c.avatar, r.c.color, 44) + '</div>' +
+    '<div style="flex:1;min-width:0">' +
+    '<div style="font-weight:800;font-size:18px">' + UI.esc(r.c.name) + '</div>' +
+    '<div class="hint">' + (r.newA ? C.surahName(r.newA.from.s) + ' ' + C.arNum(r.newA.from.a) + '—' + C.arNum(r.newA.to.a) : 'مفيش حفظ محدد') + (r.ev ? ' • ' + C.GRADES[r.ev.grade].label : '') + '</div>' +
+    '</div>' +
+    '<span class="chip ' + (r.done === 3 ? 'on' : '') + '">' + C.arNum(r.done) + '/٣</span>' +
+    '</div>' +
+    '<div class="btn-row" style="margin-top:10px">' +
+    '<button class="btn sm" data-plan="' + r.c.id + '">حدد الحفظ</button>' +
+    '<button class="btn sm sky" data-grade="' + r.c.id + '">سمّع</button>' +
+    '<button class="btn sm ghost" data-more="' + r.c.id + '">⋯</button>' +
+    '</div>' +
+    '</div>').join('') + '</div>' : '') +
   '</div>';
 
-  app.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { location.hash = '#/teacher?tab=' + b.dataset.tab; }));
   app.querySelector('[data-out]').addEventListener('click', () => {
     setSession({ role: 'guest', childId: null });
     location.hash = '#/';
   });
-  const body = app.querySelector('[data-body]');
-  if (tab === 'children') return teacherChildren(body);
-  if (tab === 'plan') return teacherPlan(body);
-  if (tab === 'tasmee') return teacherTasmee(body);
-  if (tab === 'follow') return teacherFollow(body);
+  const addBtn = app.querySelector('[data-add]');
+  if (addBtn) addBtn.addEventListener('click', () => childForm(null));
+  app.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => planSheet(C.child(b.dataset.plan), today)));
+  app.querySelectorAll('[data-grade]').forEach(b => b.addEventListener('click', () => gradeSheet(C.child(b.dataset.grade), today)));
+  app.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => moreSheet(C.child(b.dataset.more), today)));
 }
 
-async function teacherChildren(body) {
-  const kids = C.S.children;
-  body.innerHTML =
-    '<div class="btn-row" style="margin-bottom:14px"><button class="btn" data-add>' + UI.icon('plus') + ' إضافة طفل</button></div>' +
-    (kids.length ? '<div class="grid children">' + kids.map(c =>
-      '<div class="child-card" style="cursor:default">' +
-      '<div class="ribbon" style="background:' + c.color + '"></div>' +
-      '<div class="avatar">' + avatarSvg(c.avatar, c.color, 62) + '</div>' +
-      '<div class="name">' + UI.esc(c.name) + '</div>' +
-      '<div class="meta">' + C.arNum(c.age) + ' سنة • ' + C.arNum(c.points || 0) + ' نقطة</div>' +
-      '<div class="pill-row"><button class="btn sm ghost" data-edit="' + c.id + '">تعديل</button><button class="btn sm coral" data-del="' + c.id + '">حذف</button></div>' +
-      '</div>').join('') + '</div>' : '<div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>مفيش أطفال لسه</h2></div>');
+function planSheet(c, today) {
+  const m = UI.modal({
+    title: 'حفظ ' + c.name,
+    wide: true,
+    body:
+      '<div class="row">' +
+      '<label class="field"><span>من سورة</span>' + surahSelect('fs', c.pos.s) + '</label>' +
+      '<label class="field"><span>من آية</span>' + ayahInput('fa', c.pos.a) + '</label>' +
+      '<label class="field"><span>إلى آية</span>' + ayahInput('ta', c.pos.a) + '</label>' +
+      '</div>' +
+      '<label class="field"><span>الواجب (اختياري)</span><textarea data-hw placeholder="مثال: اسمعها ٥ مرات"></textarea></label>',
+    buttons: [
+      { label: 'إلغاء', cls: 'ghost' },
+      { label: 'حدد', cls: 'primary', onClick: async (close) => {
+        const fs = Number(m.root.querySelector('[data-fs]').value);
+        const fa = Number(m.root.querySelector('[data-fa]').value) || 1;
+        const ta = Number(m.root.querySelector('[data-ta]').value) || fa;
+        if (ta < fa) return UI.toast('آخر آية لازم تكون بعد أول آية');
+        if (ta > C.ayahCount(fs)) return UI.toast('السورة فيها ' + C.ayahCount(fs) + ' آية بس');
+        const hw = m.root.querySelector('[data-hw]').value.trim();
+        await C.assignNewHifz(c, { s: fs, a: fa }, { s: fs, a: ta }, { reviewCount: 10, homework: hw, date: today, assignedBy: 'teacher', scope: 'child' });
+        close();
+        UI.toast('تم تحديد ' + C.surahName(fs) + ' ' + C.arNum(fa) + '—' + C.arNum(ta));
+        UI.renderRoute();
+      } }
+    ]
+  });
+}
 
-  body.querySelector('[data-add]').addEventListener('click', () => childForm(null));
-  body.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => childForm(C.child(b.dataset.edit))));
-  body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
-    const c = C.child(b.dataset.del);
+function gradeSheet(c, today) {
+  const m = UI.modal({
+    title: 'تسميع ' + c.name,
+    body: '<div class="btn-row" style="flex-wrap:wrap">' +
+      Object.entries(C.GRADES).map(([k, g]) => '<button class="btn ghost" data-g="' + k + '">' + g.label + '</button>').join('') +
+      '</div><label class="field" style="margin-top:10px"><span>ملاحظة (اختياري)</span><input class="input" data-note></label>',
+    buttons: [{ label: 'إلغاء', cls: 'ghost' }]
+  });
+  m.root.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', async () => {
+    const grade = b.dataset.g;
+    const note = m.root.querySelector('[data-note]').value.trim();
+    const assigns = await C.assignmentsFor(c.id, today);
+    const newA = assigns.find(a => a.type === 'new');
+    await C.addEval(c.id, grade, note, today);
+    if (grade === 'needs' && newA) await C.weakenRange(c.id, newA.from, newA.to, today);
+    m.close();
+    UI.toast('اتسجل: ' + C.GRADES[grade].label);
+    UI.renderRoute();
+  }));
+}
+
+function moreSheet(c, today) {
+  const m = UI.modal({
+    title: c.name,
+    body: '<div class="btn-row" style="flex-wrap:wrap">' +
+      '<button class="btn ghost" data-edit>تعديل البيانات</button>' +
+      '<button class="btn ghost" data-open>افتح حسابه</button>' +
+      '<button class="btn coral" data-del>حذف</button>' +
+      '</div>',
+    buttons: [{ label: 'إغلاق', cls: 'ghost' }]
+  });
+  m.root.querySelector('[data-edit]').addEventListener('click', () => { m.close(); childForm(c); });
+  m.root.querySelector('[data-open]').addEventListener('click', () => { location.hash = '#/child/' + c.id; });
+  m.root.querySelector('[data-del]').addEventListener('click', async () => {
+    m.close();
     const ok = await UI.confirmDialog('حذف ' + c.name + '؟', 'هيتحذف البروفايل وكل الحفظ والتقييمات بتاعته. مش هينفع نرجّعها.', 'احذف');
     if (!ok) return;
     await C.deleteChild(c.id);
     UI.toast('اتحذف');
     UI.renderRoute();
-  }));
+  });
 }
 
 function childForm(c) {
@@ -145,139 +221,6 @@ function childForm(c) {
     m.root.querySelectorAll('[data-av] button').forEach(x => x.classList.remove('sel'));
     b.classList.add('sel');
   }));
-}
-
-async function teacherPlan(body) {
-  const today = C.today();
-  const kids = C.S.children;
-  if (!kids.length) { body.innerHTML = '<div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>ضيف طفل الأول</h2></div>'; return; }
-  const sel = C.child(C.S.session.planChild) || kids[0];
-  const assigns = await C.assignmentsFor(sel.id, today);
-  const todays = assigns.filter(a => a.type === 'new');
-  const newA = todays[todays.length - 1] || null;
-  const from = newA ? newA.from : sel.pos;
-  const to = newA ? newA.to : { s: sel.pos.s, a: Math.min(sel.pos.a, C.ayahCount(sel.pos.s)) };
-
-  body.innerHTML =
-    '<div class="card">' +
-    '<label class="field"><span>الطفل</span><select class="input" data-child>' + kids.map(k => '<option value="' + k.id + '"' + (k.id === sel.id ? ' selected' : '') + '>' + UI.esc(k.name) + '</option>').join('') + '</select></label>' +
-    '<h2 style="margin-top:6px">حفظ جديد النهارده</h2>' +
-    '<div class="row">' +
-    '<label class="field"><span>من سورة</span>' + surahSelect('fs', from.s) + '</label>' +
-    '<label class="field"><span>من آية</span>' + ayahInput('fa', from.a) + '</label>' +
-    '<label class="field"><span>إلى آية</span>' + ayahInput('ta', to.a) + '</label>' +
-    '</div>' +
-    '<p class="hint">الآية الأخيرة داخلة. عدد الآيات: <b data-count>—</b></p>' +
-    '<div class="row">' +
-    '<label class="field"><span>عدد آيات المراجعة اليومية</span><input class="input" type="number" min="1" max="100" data-rc value="' + (newA ? newA.reviewCount : 10) + '"></label>' +
-    '</div>' +
-    '<label class="field"><span>الواجب (اختياري)</span><textarea data-hw placeholder="مثال: اكتب الآيات ٣ مرات، أو اسمعها ٥ مرات">' + UI.esc(newA ? newA.homework : '') + '</textarea></label>' +
-    '<button class="btn block" data-save>' + (newA ? 'أضف تكليف تاني' : 'حدد الحفظ') + '</button>' +
-    (todays.length ? '<div class="hint" style="margin-top:10px">تكليفات النهارده: ' + todays.map(a => C.surahName(a.from.s) + ' ' + C.arNum(a.from.a) + '—' + C.arNum(a.to.a)).join(' • ') + '</div>' : '') +
-    '</div>' +
-    '<div class="card"><h2>خطة المراجعة</h2><p class="sub">المراجعة بتتوزع تلقائيًا: بعد يوم، ٣ أيام، أسبوع، أسبوعين، شهر، شهرين. لو التسميع ضعيف بترجع تاني من الأول.</p>' +
-    '<div data-sum style="margin-top:10px"></div></div>';
-
-  const upd = () => {
-    const fs = Number(body.querySelector('[data-fs]').value);
-    const fa = Number(body.querySelector('[data-fa]').value) || 1;
-    const ta = Number(body.querySelector('[data-ta]').value) || 1;
-    const n = C.rangeAyahs({ s: fs, a: fa }, { s: fs, a: ta }).length;
-    body.querySelector('[data-count]').textContent = C.arNum(n) || '٠';
-  };
-  body.querySelectorAll('[data-fs],[data-fa],[data-ta]').forEach(i => i.addEventListener('input', upd));
-  upd();
-
-  body.querySelector('[data-child]').addEventListener('change', e => {
-    C.S.session.planChild = e.target.value;
-    sessionStorage.setItem('noor-session', JSON.stringify(C.S.session));
-    UI.renderRoute();
-  });
-
-  const due = await C.dueReview(sel.id, today);
-  body.querySelector('[data-sum]').innerHTML = due.length
-    ? '<p>عند ' + UI.esc(sel.name) + ' <b>' + C.arNum(due.length) + '</b> آية مستحقة للمراجعة النهارده.</p>'
-    : '<p class="hint">مفيش مراجعة مستحقة النهارده.</p>';
-
-  body.querySelector('[data-save]').addEventListener('click', async () => {
-    const fs = Number(body.querySelector('[data-fs]').value);
-    const fa = Number(body.querySelector('[data-fa]').value) || 1;
-    const ta = Number(body.querySelector('[data-ta]').value) || 1;
-    if (ta < fa) return UI.toast('آخر آية لازم تكون بعد أول آية');
-    if (ta > C.ayahCount(fs)) return UI.toast('السورة فيها ' + C.ayahCount(fs) + ' آية بس');
-    const rc = Number(body.querySelector('[data-rc]').value) || 10;
-    const hw = body.querySelector('[data-hw]').value.trim();
-    await C.assignNewHifz(sel, { s: fs, a: fa }, { s: fs, a: ta }, { reviewCount: rc, homework: hw, date: today, assignedBy: 'teacher', scope: 'child' });
-    UI.toast('تم تحديد حفظ ' + C.surahName(fs) + ' ' + C.arNum(fa) + '—' + C.arNum(ta));
-    UI.renderRoute();
-  });
-}
-
-async function teacherTasmee(body) {
-  const kids = C.S.children;
-  if (!kids.length) { body.innerHTML = '<div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>ضيف طفل الأول</h2></div>'; return; }
-  const today = C.today();
-  const sel = C.child(C.S.session.tasmeeChild) || kids[0];
-  const assigns = await C.assignmentsFor(sel.id, today);
-  const newA = assigns.find(a => a.type === 'new');
-  const evals = await C.evalsFor(sel.id);
-
-  body.innerHTML =
-    '<div class="card">' +
-    '<label class="field"><span>الطفل</span><select class="input" data-child>' + kids.map(k => '<option value="' + k.id + '"' + (k.id === sel.id ? ' selected' : '') + '>' + UI.esc(k.name) + '</option>').join('') + '</select></label>' +
-    '<p class="sub">' + (newA ? 'حفظ النهارده: ' + C.surahName(newA.from.s) + ' ' + C.arNum(newA.from.a) + '—' + C.arNum(newA.to.a) : 'مفيش حفظ محدد النهارده') + '</p>' +
-    '<h2 style="margin-top:14px">تقييم التسميع</h2>' +
-    '<div class="btn-row" style="margin:10px 0">' +
-    Object.entries(C.GRADES).map(([k, g]) => '<button class="btn ghost" data-grade="' + k + '">' + g.label + '</button>').join('') +
-    '</div>' +
-    '<label class="field"><span>ملاحظة (اختياري)</span><textarea data-note placeholder="مثال: متوتر في أول الآية، محتاج يسمعها تاني"></textarea></label>' +
-    '</div>' +
-    '<div class="card"><h2>آخر التقييمات</h2>' +
-    (evals.length ? '<div class="table-wrap"><table><tr><th>التاريخ</th><th>التقييم</th><th>ملاحظة</th></tr>' +
-      evals.slice(0, 12).map(e => '<tr><td>' + C.prettyDate(e.date) + '</td><td>' + C.GRADES[e.grade].label + '</td><td>' + UI.esc(e.note || '—') + '</td></tr>').join('') +
-      '</table></div>' : '<p class="hint">لسه مفيش تقييمات.</p>') +
-    '</div>';
-
-  body.querySelector('[data-child]').addEventListener('change', e => {
-    C.S.session.tasmeeChild = e.target.value;
-    sessionStorage.setItem('noor-session', JSON.stringify(C.S.session));
-    UI.renderRoute();
-  });
-
-  body.querySelectorAll('[data-grade]').forEach(b => b.addEventListener('click', async () => {
-    const grade = b.dataset.grade;
-    const note = body.querySelector('[data-note]').value.trim();
-    const ok = await UI.confirmDialog('تسجيل التقييم', 'هيتسجل لـ ' + sel.name + ': ' + C.GRADES[grade].label, 'سجّل');
-    if (!ok) return;
-    await C.addEval(sel.id, grade, note, today);
-    if (grade === 'needs' && newA) await C.weakenRange(sel.id, newA.from, newA.to, today);
-    UI.toast('اتسجل التقييم، واتضافت النقاط');
-    UI.renderRoute();
-  }));
-}
-
-async function teacherFollow(body) {
-  const today = C.today();
-  const kids = C.S.children;
-  if (!kids.length) { body.innerHTML = '<div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>ضيف طفل الأول</h2></div>'; return; }
-  const rows = [];
-  for (const c of kids) {
-    const ck = await C.getCheckin(c.id, today);
-    const conf = await C.confirmFor(c.id, today);
-    const ev = (await C.evalsFor(c.id)).find(e => e.date === today);
-    const due = await C.dueReview(c.id, today);
-    rows.push({ c, ck, conf, ev, due: due.length });
-  }
-  const yn = v => v ? '<span class="ok">✓</span>' : '<span class="no">✕</span>';
-  body.innerHTML =
-    '<div class="card"><h2>متابعة ' + C.prettyDate(today) + '</h2><p class="sub">المشرف هو اللي بيأكد الواجب والتسميع. إنت هنا بتشوف الصورة كلها.</p>' +
-    '<div class="table-wrap" style="margin-top:12px"><table><tr><th>الطفل</th><th>حفظ جديد</th><th>مراجعة</th><th>واجب</th><th>تأكيد المشرف</th><th>تسميع</th><th>النقاط</th></tr>' +
-    rows.map(r => '<tr><td>' + UI.esc(r.c.name) + '</td>' +
-      '<td>' + yn(r.ck.newDone) + '</td><td>' + yn(r.ck.reviewDone) + '</td><td>' + yn(r.ck.homeworkDone) + '</td>' +
-      '<td>' + (r.conf ? (r.conf.homeworkStatus === 'confirmed' ? '<span class="ok">مؤكد</span>' : r.conf.homeworkStatus === 'rejected' ? '<span class="no">مرفوض</span>' : 'منتظر') : '—') + '</td>' +
-      '<td>' + (r.ev ? C.GRADES[r.ev.grade].label : '—') + '</td>' +
-      '<td>' + C.arNum(r.c.points || 0) + '</td></tr>').join('') +
-    '</table></div></div>';
 }
 
 /* ================= supervisor ================= */

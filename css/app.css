@@ -311,3 +311,14 @@ tr:last-child td{border-bottom:none}
   .tile-ic svg{width:18px;height:18px}
   .wrap.narrow{max-width:560px}
 }
+
+/* ---------- one scale for every icon ---------- */
+:root{--ic-sm:16px;--ic-md:20px;--ic-lg:24px;--ic-xl:34px}
+svg:not([width]){width:var(--ic-md);height:var(--ic-md);flex:none;vertical-align:-.18em}
+.icon-btn svg{width:var(--ic-lg);height:var(--ic-lg)}
+.btn.sm svg,.chip svg,.pill svg,.hint svg,.plan-item .emoji svg,.tab svg{width:var(--ic-sm);height:var(--ic-sm)}
+.btn svg{width:var(--ic-md);height:var(--ic-md)}
+.cta svg{width:var(--ic-xl);height:var(--ic-xl)}
+.tile-ic svg{width:var(--ic-md);height:var(--ic-md)}
+.empty .big svg{width:44px;height:44px}
+.lock-big svg{width:40px;height:40px}
