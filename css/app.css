@@ -449,6 +449,14 @@ body{
     radial-gradient(90% 60% at 10% 110%, var(--sage-100) 0%, rgba(231,239,230,0) 60%),
     var(--ivory-50);
 }
+/* dark keeps the same two warm glows, in dark tones: the game-layer rule below
+   hardcodes the cream base, which left light ink on a cream page in dark mode */
+body.dark{
+  background:
+    radial-gradient(120% 80% at 85% -10%, #33291A 0%, rgba(51,41,26,0) 60%),
+    radial-gradient(90% 60% at 10% 110%, #17332B 0%, rgba(23,51,43,0) 60%),
+    var(--bg);
+}
 .hero{
   background:linear-gradient(180deg,#FFFFFF 0%,var(--ivory-50) 100%);
   border:1px solid var(--sage-200);border-radius:26px;
