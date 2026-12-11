@@ -1,4 +1,4 @@
-const CACHE = 'noor-app-v31';
+const CACHE = 'noor-app-v32';
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
@@ -29,7 +29,10 @@ const SHELL = [
   "./js/wird.js",
   "./js/scene.js",
   "./js/voice.js",
-  "./js/deeds.js"
+  "./js/deeds.js",
+  "./js/world.js",
+  "./js/village.js",
+  "./js/figure.js"
 ];
 
 self.addEventListener('install', e => {

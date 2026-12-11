@@ -955,3 +955,15 @@ body.dark .hero-name{color:var(--ink)}
 .v-rank{width:22px;height:22px;border-radius:999px;background:var(--gold-soft);color:#7A5A1C;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
 .vrow-go{color:var(--muted);font-size:20px;flex:none}
 body.dark .v-hint{background:rgba(0,0,0,.45)}
+
+/* ===== شخصية الطفل في القرية: جسم كامل واقف ===== */
+.v-figwrap{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:2;
+  filter:drop-shadow(0 4px 6px rgba(40,25,8,.35))}
+.fig{display:block;overflow:visible}
+.fig .fig-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:figBreathe 4.6s ease-in-out infinite}
+.fig .fig-head{transform-box:fill-box;transform-origin:50% 92%;animation:figSway 6.4s ease-in-out infinite}
+.fig .fig-lids{animation:figBlink 5.8s ease-in-out infinite}
+@keyframes figBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018) translateY(-.6px)}}
+@keyframes figSway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+@keyframes figBlink{0%,96%,100%{opacity:0}97.5%{opacity:1}98.8%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fig .fig-breathe,.fig .fig-head,.fig .fig-lids{animation:none}}

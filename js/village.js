@@ -10,6 +10,7 @@
 // وأكتر من كده بيتسحب.
 import { avatarSvg, badgeSvg } from './avatars.js';
 import { mosqueSvg } from './world.js';
+import { figureSvg } from './figure.js';
 
 const PLATE = 'css/worlds/night-plate.webp';
 const H = 340;              // ارتفاع المشهد
@@ -63,19 +64,24 @@ export function villageHtml(rows, mode) {
     const badge = !has ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
     const lead = badge === 'crown';
     const num = Math.round(Math.min(30, Math.max(20, canvas * 0.15)));
-    const av = Math.round(Math.min(56, Math.max(32, step * 0.42)));
-    const kw = Math.round(Math.min(120, Math.max(64, step * 1.02)));
-    const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, cx + canvas * 0.14));
+    const fw = Math.round(Math.min(74, Math.max(14, canvas * 0.19)));
+    const fh = Math.round(fw * 2.3);
+    const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
+    const fs = Math.round(Math.min(12, Math.max(9, kw * 0.15)));
+    const figX = cx + canvas * 0.26;
+    const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
         mosqueSvg(st) +
         (badge ? (badge === 'crown'
           ? '<span class="v-crown" data-medal="crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>'
           : '<span class="v-crown v-num" data-medal="' + badge + '" style="top:0;left:0;opacity:0;width:' + num + 'px;height:' + num + 'px;font-size:' + Math.round(num * 0.58) + 'px">' + (badge === 'silver' ? 2 : 3) + '</span>') : '') +
       '</div>' +
-      '<div class="v-kid" data-id="' + r.c.id + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
-        '<span class="v-av" style="width:' + av + 'px;height:' + av + 'px">' + avatarSvg(r.c.avatar, r.c.color, av, r.c.name) + '</span>' +
-        '<span class="v-name">' + esc(shortName(r.c.name)) + '</span>' +
-        scoreChip(r, mode) +
+      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
+        '<span class="v-name" style="font-size:' + fs + 'px;padding:1px ' + Math.round(fs * 0.7) + 'px">' + esc(shortName(r.c.name)) + '</span>' +
+        scoreChip(r, mode, fs) +
+      '</div>' +
+      '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(GROUND - fh + 4) + 'px">' +
+        figureSvg(r.c.gender === 'girl' ? 'girl' : 'boy', fw, esc(r.c.id)) +
       '</div>';
   }).join('');
 
@@ -88,13 +94,14 @@ export function villageHtml(rows, mode) {
     '</div></div></div>';
 }
 
-function scoreChip(r, mode) {
+function scoreChip(r, mode, fs) {
+  fs = fs || 11;
   if (mode === 'hidden') return '';
   if (mode === 'grades') {
     const n = [r.ck.newDone, r.ck.reviewDone, r.ck.homeworkDone].filter(Boolean).length;
-    return '<span class="v-score">' + n + ' من 3</span>';
+    return '<span class="v-score" style="font-size:' + (fs - 1) + 'px">' + n + ' من 3</span>';
   }
-  return '<span class="v-score"><b>' + r.w.surahs + '</b> ' + (r.w.surahs === 1 ? 'سورة' : 'سور') + '</span>';
+  return '<span class="v-score" style="font-size:' + (fs - 1) + 'px"><b style="font-size:' + fs + 'px">' + r.w.surahs + '</b> ' + (r.w.surahs === 1 ? 'سورة' : 'سور') + '</span>';
 }
 
 // التاج بيتحط بعد الرسم على القبة نفسها: بنقيس الزعرفة في الـ svg ونقعد التاج عليها،
