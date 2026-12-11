@@ -228,8 +228,14 @@ async function dashboard() {
     : '<div class="wrap"><div class="empty"><div class="big">' + UI.icon('user') + '</div><h2>لسه مفيش أطفال</h2><p class="sub">ادخل بحساب المعلم وأضف أول طفل.</p><div style="height:14px"></div><button class="btn" data-t>دخول المعلم</button></div></div>');
 
   VIL.placeCrowns(app);
+  const backToVillage = sessionStorage.getItem('noor-back-village') === '1';
+  if (backToVillage) sessionStorage.removeItem('noor-back-village');
+  VIL.focusChild(app, sessionStorage.getItem('noor-last-child'), backToVillage);
   app.querySelectorAll('[data-id]').forEach(el => {
-    el.addEventListener('click', () => { location.hash = '#/child/' + el.dataset.id; });
+    el.addEventListener('click', () => {
+      try { sessionStorage.setItem('noor-last-child', el.dataset.id); sessionStorage.setItem('noor-back-village', '1'); } catch (e) {}
+      location.hash = '#/child/' + el.dataset.id;
+    });
   });
   app.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => UI.passwordModal('teacher', async p => {
     const ok = await C.checkPass('teacher', p);

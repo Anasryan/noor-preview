@@ -168,3 +168,31 @@ export function kidRowHtml(r, mode) {
     '<span class="vrow-go">‹</span>' +
   '</button>';
 }
+
+// لما ترجع من ملف طفل أو من شاشته، القرية بتزحلق عليه هو بالظبط.
+// من غير ما تتحرك لو هو ظاهر أصلاً، ولمعة خفيفة تحت رجليه مرة واحدة تدل عليه.
+export function focusChild(root, id, reveal) {
+  const sc = root.querySelector('.v-scroll');
+  if (!sc || !id) return null;
+  let kid;
+  try { kid = root.querySelector('.v-figwrap[data-id="' + CSS.escape(String(id)) + '"]'); } catch (e) { kid = null; }
+  if (!kid) return null;
+  // راجعين من ملف الطفل: نطلّع القرية نفسها في الشاشة، لأن القايمة كانت تحت
+  if (reveal) {
+    const wrap = root.querySelector('.v-wrap');
+    if (wrap) {
+      const wr = wrap.getBoundingClientRect();
+      const tb = root.querySelector('.topbar');
+      const off = (tb ? tb.getBoundingClientRect().height : 61) + 10;
+      if (wr.top < off - 6 || wr.bottom > (window.innerHeight || 640) + 4) window.scrollTo(0, Math.max(0, wr.top + window.scrollY - off));
+    }
+  }
+  const cr = sc.getBoundingClientRect();
+  const kr = kid.getBoundingClientRect();
+  const inside = kr.left >= cr.left + 6 && kr.right <= cr.right - 6;
+  const dx = Math.round((kr.left + kr.width / 2) - (cr.left + cr.width / 2));
+  if (!inside) sc.scrollLeft += dx;
+  kid.classList.add('v-focus');
+  setTimeout(() => kid.classList.remove('v-focus'), 1700);
+  return { inside: inside, dx: dx, scrollLeft: Math.round(sc.scrollLeft) };
+}

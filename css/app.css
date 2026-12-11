@@ -987,6 +987,13 @@ body.dark .hero-name{color:var(--ink)}
 body.dark .v-hint{background:rgba(0,0,0,.45)}
 
 /* ===== شخصية الطفل في القرية: جسم كامل واقف ===== */
+
+/* لمعة تحت رجلين الطفل اللي رجعنا عليه من القايمة: مرة واحدة، وبتختفي */
+.v-figwrap.v-focus::after{content:'';position:absolute;left:50%;bottom:-3px;width:210%;height:24%;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 58%,rgba(255,198,96,.85),rgba(255,198,96,.30) 45%,rgba(255,198,96,0) 72%);pointer-events:none;
+  animation:vFocus 1.7s ease-out 1 both}
+@keyframes vFocus{0%{opacity:0}16%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.v-figwrap.v-focus::after{animation:none;opacity:.55}}
 .v-figwrap{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:2;
   filter:drop-shadow(0 4px 6px rgba(40,25,8,.35))}
 .fig{display:block;overflow:visible}
