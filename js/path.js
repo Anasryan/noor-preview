@@ -13,18 +13,18 @@ const MARK = {
 };
 
 function mosque(lit, axis) {
-  const dome = lit ? 'url(#roadDome-' + axis + ')' : '#D6C7AE';
-  const wall = lit ? '#12836B' : '#CDBEA3';
-  const win = lit ? '#FFF0BF' : '#EFE3CC';
+  const dome = lit ? 'url(#roadDome-' + axis + ')' : 'var(--sage-400)';
+  const wall = lit ? 'var(--emerald-700)' : 'var(--gold-300)';
+  const win = lit ? 'var(--gold-100)' : 'var(--ivory-200)';
   // مرسوم حوالين نقطة الأصل = نص قاعدة المسجد
   return `<g>
-    <rect x="-24" y="-44" width="46" height="44" rx="4" fill="${dome}"/>
-    <path d="M-24-42c0-14 10-24 23-24s23 10 23 24z" fill="${dome}"/>
-    <circle cx="-1" cy="-70" r="3.2" fill="${lit ? '#F7C948' : '#EFE4D0'}"/>
-    <rect x="24" y="-60" width="9" height="60" rx="3" fill="${wall}"/>
-    <path d="M28.5-68l4 8h-8z" fill="${wall}"/>
-    <rect x="-34" y="-18" width="10" height="18" rx="2" fill="${lit ? '#0C6B58' : '#C4B599'}"/>
-    <path d="M-1-34a9 9 0 0 1 9 9v11H-10v-11a9 9 0 0 1 9-9z" fill="${win}"/>
+    <rect x="-24" y="-44" width="46" height="44" rx="4" style="fill:${dome}"/>
+    <path d="M-24-42c0-14 10-24 23-24s23 10 23 24z" style="fill:${dome}"/>
+    <circle cx="-1" cy="-70" r="3.2" style="fill:${lit ? 'var(--gold-500)' : 'var(--ivory-200)'}"/>
+    <rect x="24" y="-60" width="9" height="60" rx="3" style="fill:${wall}"/>
+    <path d="M28.5-68l4 8h-8z" style="fill:${wall}"/>
+    <rect x="-34" y="-18" width="10" height="18" rx="2" style="fill:${lit ? 'var(--emerald-800)' : 'var(--gold-300)'}"/>
+    <path d="M-1-34a9 9 0 0 1 9 9v11H-10v-11a9 9 0 0 1 9-9z" style="fill:${win}"/>
   </g>`;
 }
 
@@ -57,26 +57,26 @@ function seg(cfg, a, b) {
 function ground(cfg, H, last, gid) {
   const gy = Math.round(H * (cfg.axis === 'v' ? 0.34 : 0.52));
   const band = cfg.axis === 'v'
-    ? `<rect x="10" y="${Math.round(last.y - 104)}" width="${cfg.W - 20}" height="140" rx="28" fill="#F6E9CE"/>
-       <rect x="10" y="${Math.round(last.y - 104)}" width="${cfg.W - 20}" height="140" rx="28" fill="none" stroke="#EEDCB8"/>`
+    ? `<rect x="10" y="${Math.round(last.y - 104)}" width="${cfg.W - 20}" height="140" rx="28" style="fill:var(--ivory-100)"/>
+       <rect x="10" y="${Math.round(last.y - 104)}" width="${cfg.W - 20}" height="140" rx="28" fill="none" style="stroke:var(--ivory-200)"/>`
     : '';
   return `<defs>
       <linearGradient id="roadSky-${gid}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#FFF6DF"/><stop offset="1" stop-color="#FFE9C2"/>
+        <stop offset="0" style="stop-color:var(--ivory-100)"/><stop offset="1" style="stop-color:var(--gold-100)"/>
       </linearGradient>
     </defs>
-    <rect width="${cfg.W}" height="${H}" fill="url(#roadSky-${gid})"/>
-    <path d="M0 ${gy}Q${cfg.W * 0.28} ${gy - 16} ${cfg.W * 0.52} ${gy + 4}T${cfg.W} ${gy - 6}L${cfg.W} ${H}L0 ${H}Z" fill="#FBF2DE"/>
-    <path d="M0 ${gy + 46}Q${cfg.W * 0.34} ${gy + 30} ${cfg.W * 0.62} ${gy + 52}T${cfg.W} ${gy + 40}L${cfg.W} ${H}L0 ${H}Z" fill="#F7EBD2"/>
+    <rect width="${cfg.W}" height="${H}" style="fill:url(#roadSky-${gid})"/>
+    <path d="M0 ${gy}Q${cfg.W * 0.28} ${gy - 16} ${cfg.W * 0.52} ${gy + 4}T${cfg.W} ${gy - 6}L${cfg.W} ${H}L0 ${H}Z" style="fill:var(--ivory-100)"/>
+    <path d="M0 ${gy + 46}Q${cfg.W * 0.34} ${gy + 30} ${cfg.W * 0.62} ${gy + 52}T${cfg.W} ${gy + 40}L${cfg.W} ${H}L0 ${H}Z" style="fill:var(--ivory-200)"/>
     ${band}`;
 }
 
 function road(cfg, links) {
-  const edge = links.map(l => `<path d="${l.d}" fill="none" stroke="#E4D3B2" stroke-width="24" stroke-linecap="round"/>`).join('');
-  const bed = links.map(l => `<path d="${l.d}" fill="none" stroke="#FBF3E1" stroke-width="19" stroke-linecap="round"/>`).join('');
-  const dash = links.map(l => `<path d="${l.d}" fill="none" stroke="#E0CFAA" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 13"/>`).join('');
-  const doneBed = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" stroke="#CFE9DF" stroke-width="19" stroke-linecap="round"/>`).join('');
-  const doneDash = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" stroke="#12836B" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 13"/>`).join('');
+  const edge = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-300)" stroke-width="24" stroke-linecap="round"/>`).join('');
+  const bed = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--ivory-100)" stroke-width="19" stroke-linecap="round"/>`).join('');
+  const dash = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-600)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 13"/>`).join('');
+  const doneBed = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" style="stroke:var(--sage-200)" stroke-width="19" stroke-linecap="round"/>`).join('');
+  const doneDash = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" style="stroke:var(--emerald-700)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 13"/>`).join('');
   return edge + bed + dash + doneBed + doneDash;
 }
 
@@ -92,7 +92,7 @@ function draw(items, { avatar, color, justDone } = {}, cfg) {
 
   const svg = `<svg class="road-svg" viewBox="0 0 ${cfg.W} ${H}" width="${cfg.W}" height="${H}" aria-hidden="true">
       <defs><linearGradient id="roadDome-${cfg.axis}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#1A9C80"/><stop offset="1" stop-color="#0C6B58"/>
+        <stop offset="0" style="stop-color:var(--emerald-600)"/><stop offset="1" style="stop-color:var(--emerald-800)"/>
       </linearGradient></defs>
       ${ground(cfg, H, last, cfg.axis)}
       ${road(cfg, links)}

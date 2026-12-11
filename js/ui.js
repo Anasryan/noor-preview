@@ -83,13 +83,13 @@ export function wireBack() {
   if (b) b.addEventListener('click', () => history.back());
 }
 
-const P = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const P = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
 export const ICONS = {
   lock: '<svg viewBox="0 0 24 24" ' + P + '><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
   shield: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   gear: '<svg viewBox="0 0 24 24" ' + P + '><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.4l2 1.2M17.4 15.4l2 1.2M4.6 16.6l2-1.2M17.4 8.6l2-1.2"/></svg>',
   search: '<svg viewBox="0 0 24 24" ' + P + '><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
-  play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" ' + P + '><path d="M8.5 5.8v12.4l10-6.2z"/></svg>',
   download: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>',
   book: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 6c-2-1.4-4.2-2-7-2v13c2.8 0 5 .6 7 2 2-1.4 4.2-2 7-2V4c-2.8 0-5 .6-7 2z"/><path d="M12 6v13"/></svg>',
   user: '<svg viewBox="0 0 24 24" ' + P + '><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.4 3.7-5 7-5s5.8 1.6 7 5"/></svg>',
@@ -102,7 +102,7 @@ export const ICONS = {
   chart: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 20V6M4 20h16"/><path d="M8 16v-4M12 16V9M16 16v-7"/></svg>',
   heart: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 20s-7-4.6-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.7C19 15.4 12 20 12 20z"/></svg>',
   star: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z"/></svg>',
-  list: '<svg viewBox="0 0 24 24" ' + P + '><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>'
+  list: '<svg viewBox="0 0 24 24" ' + P + '><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>'
 };
 export function icon(name) { return ICONS[name] || ''; }
 
