@@ -21,6 +21,11 @@ export function sceneSvg(complete) {
   ${stars.map(([x, y], i) => `<circle class="star s${i}" cx="${x}" cy="${y}" r="1.7" style="fill:var(--ivory-100)"/>`).join('')}
   <circle cx="300" cy="46" r="34" style="fill:url(#glow)" opacity=".7"/>
   <circle cx="300" cy="46" r="13" style="fill:var(--gold-100)"/>
+  <g class="clouds" style="fill:var(--ivory-50)" opacity=".82">
+    <g class="cloud c1"><ellipse cx="60" cy="34" rx="26" ry="9"/><ellipse cx="46" cy="30" rx="13" ry="8"/><ellipse cx="74" cy="29" rx="15" ry="9"/></g>
+    <g class="cloud c2"><ellipse cx="196" cy="24" rx="22" ry="8"/><ellipse cx="184" cy="20" rx="11" ry="7"/><ellipse cx="208" cy="19" rx="13" ry="8"/></g>
+    <g class="cloud c3"><ellipse cx="262" cy="64" rx="18" ry="6.5"/><ellipse cx="252" cy="61" rx="9" ry="6"/></g>
+  </g>
   <path d="M0 120c40-16 74-8 108 2 34 10 66 6 96-4 30-10 64-12 96 2 20 9 42 10 60 6v64H0z" style="fill:var(--sage-100)"/>
   <path d="M0 140c46-14 84-6 120 4 36 10 70 4 104-6 30-9 70-8 96 6 14 8 26 10 40 8v38H0z" style="fill:var(--sage-200)"/>
   <g opacity=".95" transform="translate(220 112) scale(1.32) translate(-220 -112)">
