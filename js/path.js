@@ -79,7 +79,7 @@ function road(cfg, links) {
   return edge + bed + dash + doneBed;
 }
 
-function draw(items, { avatar, color, justDone } = {}, cfg) {
+function draw(items, { avatar, color, name, justDone } = {}, cfg) {
   const n = items.length;
   const { pts, last, H } = layout(cfg, n);
   const curIdx = items.findIndex(i => !i.done);
@@ -106,7 +106,7 @@ function draw(items, { avatar, color, justDone } = {}, cfg) {
     const mark = `<svg class="bi" viewBox="0 0 24 24">${MARK[it.kind] || MARK.review}</svg>`;
     const badge = `<button class="badge k-${it.kind}${it.page ? '' : ' icon'}" data-toggle="${it.id}" aria-label="${label} — ${it.done ? 'خلصتها' : 'لسه'}">` +
       mark + '<span class="num">' + (it.page ? num(it.page) : k.short) + '</span>' + (it.done ? tick : '') + '</button>';
-    const face = state === 'cur' && avatar ? `<span class="face">${avatarSvg(avatar, color, 56)}</span>` : '';
+    const face = state === 'cur' && avatar ? `<span class="face">${avatarSvg(avatar, color, 56, name)}</span>` : '';
     const go = it.page
       ? `<button class="wgo" data-open-page="${it.page}" aria-label="افتح صفحة ${num(it.page)}">صفحة ${num(it.page)}</button>`
       : '';
@@ -119,7 +119,7 @@ function draw(items, { avatar, color, justDone } = {}, cfg) {
   }).join('');
 
   const arrived = allDone && avatar
-    ? `<div class="st arrived" style="left:${last.x}px;top:${last.y + (cfg.axis === 'v' ? 26 : 34)}px"><span class="face">${avatarSvg(avatar, color, 56)}</span></div>`
+    ? `<div class="st arrived" style="left:${last.x}px;top:${last.y + (cfg.axis === 'v' ? 26 : 34)}px"><span class="face">${avatarSvg(avatar, color, 56, name)}</span></div>`
     : '';
 
   return `<div class="road road-${cfg.axis}" style="height:${H}px">${svg}${stations}${arrived}</div>`;

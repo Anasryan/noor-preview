@@ -5,7 +5,7 @@ import { renderPage, openAyahSheet } from './mushaf.js';
 import * as A from './audio.js';
 import * as Admin from './admin.js';
 import * as L from './learn.js';
-import { avatarSvg, badgeSvg } from './avatars.js';
+import { avatarSvg, badgeSvg, KIDS } from './avatars.js';
 import { sceneSvg, sceneWideSvg } from './scene.js';
 import * as W from './wird.js';
 import { wirdRoad } from './path.js';
@@ -172,7 +172,7 @@ async function dashboard() {
       (mode === 'numbers' ? (i < 3 ? badgeSvg(['crown', 'medal', 'medal'][i], 16) : '#' + C.num(i + 1)) : C.num(r.doneCount) + ' من ٣') + '</div>';
     return '<div class="child-card" data-id="' + r.c.id + '">' +
       '<div class="ribbon" style="background:' + r.c.color + '"></div>' + rank +
-      '<div class="avatar">' + avatarSvg(r.c.avatar, r.c.color, 62) + '</div>' +
+      '<div class="avatar">' + avatarSvg(r.c.avatar, r.c.color, 62, r.c.name) + '</div>' +
       '<div class="name">' + UI.esc(r.c.name) + '</div>' +
       '<div class="meta">' + C.num(r.c.age) + ' سنة</div>' +
       '<div class="pill-row">' +
@@ -237,7 +237,7 @@ async function childHome(c) {
     '<div class="wrap narrow">' +
     '<div class="hero compact' + (allDone ? ' complete' : '') + '">' +
     '<div class="hero-scene"><span class="scene-p">' + sceneSvg(allDone) + '</span><span class="scene-l">' + sceneWideSvg(allDone) + '</span></div>' +
-    '<div class="hero-face" data-face>' + avatarSvg(c.avatar, c.color, 96) + '<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
+    '<div class="hero-face" data-face>' + avatarSvg(c.avatar, c.color, 96, c.name) + '<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
     '<div class="hero-name">أهلًا ' + UI.esc(c.name) + '</div>' +
     '<div class="hero-msg">' + UI.esc(msg) + '</div>' +
     '</div>' +
@@ -247,7 +247,7 @@ async function childHome(c) {
     (items.length ? '<span class="wird-count"><b class="n">' + C.num(doneN) + '</b><span class="of">من</span><b class="n">' + C.num(items.length) + '</b></span>' : '') + '</div>' +
     (praiseNow ? '<div class="praise"><b>' + V.text(praiseNow, c.gender) + '</b></div>' : '') +
     (items.length
-      ? wirdRoad(items, { avatar: c.avatar, color: c.color, justDone: justNow })
+      ? wirdRoad(items, { avatar: c.avatar, color: c.color, name: c.name, justDone: justNow })
       : '<div class="wempty">مفيش ورد النهارده<br><span>المعلم لسه محددش</span></div>') +
     (allDone ? '<div class="wcelebrate"><span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span>' +
       '<span class="medal"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg></span>' +
@@ -633,7 +633,7 @@ async function profileScreen(c) {
   app.innerHTML = UI.topbar({ title: 'ملف ' + c.name, back: true }) +
     '<div class="wrap narrow">' +
     '<div class="card" style="text-align:center">' +
-    '<div class="avatar" style="width:96px;height:96px;border-color:' + c.color + '33">' + avatarSvg(c.avatar, c.color, 90) + '</div>' +
+    '<div class="avatar" style="width:96px;height:96px;border-color:' + c.color + '33">' + avatarSvg(c.avatar, c.color, 90, c.name) + '</div>' +
     '<h2>' + UI.esc(c.name) + '</h2>' +
     '<button class="btn ghost sm" data-change-avatar style="margin:2px 0 12px">غيّر شكلي</button>' +
     '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + ((c.points || 0) > 0 ? C.num(c.points) + ' نقطة' : 'لسه بتبدأ') + '</span>' +
@@ -663,11 +663,12 @@ async function profileScreen(c) {
     '</div>';
   const cb = app.querySelector('[data-change-avatar]');
   if (cb) cb.addEventListener('click', () => {
-    const m2 = UI.modal({ title: 'اختار شكلك', body: '<div class="avatar-pick" data-av>' +
-      C.AVATARS.map(k => '<button type="button" data-a="' + k + '" class="' + (k === c.avatar ? 'sel' : '') + '">' + avatarSvg(k, c.color, 52) + '</button>').join('') +
+    const m2 = UI.modal({ title: 'اختار شكلك', body: '<div class="pick" data-av>' +
+      '<button type="button" data-a="" class="' + (!c.avatar ? 'sel' : '') + '">' + avatarSvg('', c.color, 120, c.name) + '<em>حرف اسمي</em></button>' +
+      KIDS.map(k => '<button type="button" data-a="' + k + '" class="' + (k === c.avatar ? 'sel' : '') + '">' + avatarSvg(k, c.color, 120) + '</button>').join('') +
       '</div>', buttons: [{ label: 'خلاص', cls: 'primary', onClick: async (close) => {
-        const k = m2.root.querySelector('[data-av] .sel')?.dataset.a;
-        if (k && k !== c.avatar) { const fresh = C.child(c.id); fresh.avatar = k; await C.saveChild(fresh); }
+        const k = m2.root.querySelector('[data-av] .sel')?.getAttribute('data-a') ?? c.avatar;
+        if (k !== c.avatar) { const fresh = C.child(c.id); fresh.avatar = k; await C.saveChild(fresh); }
         close(); UI.renderRoute();
       } }] });
     m2.root.querySelectorAll('[data-av] button').forEach(b2 => b2.addEventListener('click', () => {

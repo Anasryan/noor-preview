@@ -17,7 +17,7 @@ export function modal({ title, body, buttons = [], wide = false }) {
   back.className = 'modal-back';
   back.innerHTML =
     '<div class="modal" style="' + (wide ? 'max-width:720px' : '') + '">' +
-    (title ? '<h3>' + esc(title) + '</h3>' : '') +
+    (title ? '<div class="modal-head"><h3>' + esc(title) + '</h3></div>' : '') +
     '<div class="modal-body"></div>' +
     '<div class="modal-actions"></div>' +
     '</div>';

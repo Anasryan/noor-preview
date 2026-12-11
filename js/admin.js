@@ -2,7 +2,9 @@ import * as C from './core.js';
 import { db } from './db.js';
 import * as UI from './ui.js';
 import * as AUDIO from './audio.js';
-import { avatarSvg } from './avatars.js';
+import { avatarSvg, KIDS } from './avatars.js';
+
+const KID_LABEL = { kc01: 'بنت', kc07: 'ولد', kc09: 'ولد', kc10: 'بنت', kc12: 'بنت', kb01: 'ولد' };
 import * as W from './wird.js';
 import * as V from './voice.js';
 
@@ -80,7 +82,7 @@ export async function teacherScreen(r) {
   (kids.length ? '<div style="margin-top:14px">' + rows.map(r =>
     '<div class="card" style="margin-bottom:10px">' +
     '<div style="display:flex;align-items:center;gap:12px">' +
-    '<div class="avatar sm">' + avatarSvg(r.c.avatar, r.c.color, 44) + '</div>' +
+    '<div class="avatar sm">' + avatarSvg(r.c.avatar, r.c.color, 44, r.c.name) + '</div>' +
     '<div style="flex:1;min-width:0">' +
     '<div style="font-weight:800;font-size:18px">' + UI.esc(r.c.name) + '</div>' +
     '<div class="hint">' + (r.newA ? C.surahName(r.newA.from.s) + ' ' + C.num(r.newA.from.a) + '—' + C.num(r.newA.to.a) : 'مفيش حفظ محدد') + (r.ev ? ' • ' + C.GRADES[r.ev.grade].label : '') + '</div>' +
@@ -176,34 +178,43 @@ function moreSheet(c, today) {
 
 function childForm(c) {
   const isNew = !c;
-  const cur = c || { name: '', age: 8, avatar: C.AVATARS[0], color: C.COLORS[0], pos: { s: 1, a: 1 } };
+  const cur = c || { name: '', age: 8, avatar: '', color: C.COLORS[0], pos: { s: 1, a: 1 } };
+  const letter = (cur.name || 'ن').trim().replace(/^(ال)/, '').charAt(0) || 'ن';
   const m = UI.modal({
     title: isNew ? 'طفل جديد' : 'تعديل ' + cur.name,
     wide: true,
     body:
-      '<label class="field"><span>الاسم</span><input class="input" data-name value="' + UI.esc(cur.name) + '"></label>' +
-      '<div class="row">' +
-      '<label class="field"><span>السن</span><input class="input" type="number" min="4" max="16" data-age value="' + cur.age + '"></label>' +
-      '<label class="field"><span>لون البطاقة</span><select class="input" data-color>' + C.COLORS.map(x => '<option value="' + x + '"' + (x === cur.color ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+      '<div class="form-sec">' +
+        '<label class="field"><span>الاسم</span><input class="input" data-name value="' + UI.esc(cur.name) + '" placeholder="اسم الطفل"></label>' +
+        '<div class="row">' +
+          '<label class="field"><span>السن</span><input class="input" type="number" min="4" max="16" data-age value="' + cur.age + '"></label>' +
+          '<div class="field"><span>الطفل</span><div class="tabs" data-gender>' +
+          ['boy:ولد', 'girl:بنت'].map(x => { const [kk, ll] = x.split(':'); return '<button type="button" class="tab ' + ((cur.gender || 'boy') === kk ? 'active' : '') + '" data-g="' + kk + '">' + ll + '</button>'; }).join('') +
+          '</div></div>' +
+        '</div>' +
+        '<div class="field"><span>لون البطاقة</span><div class="swatches" data-color>' + C.COLORS.map(x => '<button type="button" class="sw' + (x === cur.color ? ' sel' : '') + '" data-c="' + x + '" style="background:' + x + '" aria-label="لون البطاقة"></button>').join('') + '</div></div>' +
       '</div>' +
-      '<div class="field"><span>الطفل</span><div class="tabs" data-gender>' +
-      ['boy:ولد', 'girl:بنت'].map(x => { const [kk, ll] = x.split(':'); return '<button type="button" class="tab ' + ((cur.gender || 'boy') === kk ? 'active' : '') + '" data-g="' + kk + '">' + ll + '</button>'; }).join('') +
-      '</div></div>' +
-      '<div class="field"><span>الشكل</span><div class="avatar-pick" data-av>' +
-      C.AVATARS.map(a => '<button type="button" data-a="' + a + '" class="' + (a === cur.avatar ? 'sel' : '') + '">' + avatarSvg(a, cur.color, 40) + '</button>').join('') +
-      '</div></div>' +
-      (isNew ? '<div class="row">' +
+      '<div class="form-sec">' +
+        '<div class="field"><span>الشكل</span><div class="pick" data-av>' +
+        '<button type="button" data-a="" class="' + (!cur.avatar ? 'sel' : '') + '">' +
+        '<span class="av-letter" style="width:100%;aspect-ratio:1;background:' + UI.esc(cur.color) + ';font-size:22px" data-letter>' + UI.esc(letter) + '</span>' +
+        '<em>حرف الاسم</em></button>' +
+        KIDS.map(k => '<button type="button" data-a="' + k + '" class="' + (k === cur.avatar ? 'sel' : '') + '">' + avatarSvg(k, cur.color, 120) + '<em>' + KID_LABEL[k] + '</em></button>').join('') +
+        '</div><p class="hint">' + C.num(KIDS.length) + ' شخصيات جاهزة والباقي بينزل ورا بعضه. اللي من غير صورة بيظهر بأول حرف من اسمه بلون بطاقته.</p></div>' +
+      '</div>' +
+      (isNew ? '<div class="form-sec">' +
+        '<div class="row">' +
         '<label class="field"><span>واقف عند سورة</span>' + surahSelect('fs', cur.pos.s) + '</label>' +
         '<label class="field"><span>آية</span>' + ayahInput('fa', cur.pos.a) + '</label>' +
-        '</div><p class="hint">دي نقطة البداية في الحفظ، وتقدر تغيّرها بعدين من الحفظ والواجب.</p>' : ''),
+        '</div><p class="hint">دي نقطة البداية في الحفظ، وتقدر تغيّرها بعدين من الحفظ والواجب.</p></div>' : ''),
     buttons: [
       { label: 'إلغاء', cls: 'ghost' },
       { label: isNew ? 'أضف' : 'احفظ', cls: '', onClick: async (close, root) => {
         const name = root.querySelector('[data-name]').value.trim();
         if (!name) return UI.toast('اكتب الاسم');
-        const avatar = root.querySelector('[data-av] .sel')?.dataset.a || C.AVATARS[0];
+        const avatar = root.querySelector('[data-av] .sel')?.getAttribute('data-a') ?? '';
         const age = Number(root.querySelector('[data-age]').value) || 8;
-        const color = root.querySelector('[data-color]').value;
+        const color = root.querySelector('[data-color] .sw.sel')?.dataset.c || C.COLORS[0];
         const gender = root.querySelector('[data-gender] .active')?.dataset.g || 'boy';
         if (isNew) {
           const from = { s: Number(root.querySelector('[data-fs]').value), a: Number(root.querySelector('[data-fa]').value) || 1 };
@@ -227,6 +238,17 @@ function childForm(c) {
     m.root.querySelectorAll('[data-av] button').forEach(x => x.classList.remove('sel'));
     b.classList.add('sel');
   }));
+  const nameEl = m.root.querySelector('[data-name]');
+  const letterEl = m.root.querySelector('[data-letter]');
+  m.root.querySelectorAll('[data-color] .sw').forEach(b => b.addEventListener('click', () => {
+    m.root.querySelectorAll('[data-color] .sw').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+    if (letterEl) letterEl.style.background = b.dataset.c;
+  }));
+  if (nameEl && letterEl) nameEl.addEventListener('input', () => {
+    const t = nameEl.value.trim().replace(/^(ال)/, '');
+    letterEl.textContent = t ? t.charAt(0) : 'ن';
+  });
 }
 
 /* ================= supervisor ================= */
@@ -250,7 +272,7 @@ export async function supervisorScreen(r) {
       const hwStatus = r.conf ? r.conf.homeworkStatus : (hw ? 'pending' : 'none');
       const tsStatus = r.conf ? r.conf.tasmeeStatus : (ts ? 'pending' : 'none');
       return '<div class="card"><div style="display:flex;gap:12px;align-items:center">' +
-        '<div class="avatar sm">' + avatarSvg(r.c.avatar, r.c.color, 34) + '</div><div style="flex:1"><b>' + UI.esc(r.c.name) + '</b></div>' +
+        '<div class="avatar sm">' + avatarSvg(r.c.avatar, r.c.color, 34, r.c.name) + '</div><div style="flex:1"><b>' + UI.esc(r.c.name) + '</b></div>' +
         '<span class="pill ' + (hwStatus === 'confirmed' && tsStatus === 'confirmed' ? 'green' : 'gray') + '">' + (hwStatus === 'confirmed' && tsStatus === 'confirmed' ? 'مؤكد' : 'محتاج مراجعة') + '</span></div>' +
         '<div style="margin-top:12px" class="row">' +
         '<div style="background:var(--bg2);border-radius:14px;padding:12px">' +
@@ -323,7 +345,7 @@ export async function settingsScreen(r) {
     '<div class="card"><h2>الوضع الليلي</h2>' +
     '<button class="btn ghost" data-dark>' + (s.dark ? 'إيقاف الوضع الليلي' : 'تشغيل الوضع الليلي') + '</button></div>' +
     '<div class="card"><h2>كلمات السر</h2>' +
-    '<div class="row"><button class="btn ghost" data-pw="teacher">تغيير كلمة سر المعلم</button><button class="btn ghost" data-pw="supervisor">تغيير كلمة سر المشرف</button></div></div>' +
+    '<div class="btn-stack"><button class="btn ghost" data-pw="teacher">تغيير كلمة سر المعلم</button><button class="btn ghost" data-pw="supervisor">تغيير كلمة سر المشرف</button></div></div>' +
     '<div class="card"><h2>النسخ الاحتياطي</h2><p class="sub">كل البيانات على الجهاز ده. خد نسخة قبل أي تحديث.</p>' +
     '<div class="btn-row" style="margin-top:10px">' +
     '<button class="btn" data-export>' + UI.icon('download') + ' تصدير نسخة (JSON)</button>' +

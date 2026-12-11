@@ -1,4 +1,4 @@
-const CACHE = 'noor-app-v12';
+const CACHE = 'noor-app-v13';
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
@@ -20,6 +20,13 @@ const SHELL = [
   "./js/learn.js",
   "./js/path.js",
   "./js/avatars.js",
+  "./js/kid.js",
+  "./img/avatars/kc01.webp",
+  "./img/avatars/kc07.webp",
+  "./img/avatars/kc09.webp",
+  "./img/avatars/kc10.webp",
+  "./img/avatars/kc12.webp",
+  "./img/avatars/kb01.webp",
   "./js/wird.js",
   "./js/scene.js",
   "./js/voice.js",
@@ -47,6 +54,20 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   if (url.origin !== location.origin) return;
+  // The app shell is network-first: a new deploy shows up on the next open
+  // instead of the open after that. Offline still falls back to the cache.
+  const shell = e.request.mode === 'navigate' || /\.(?:html|js|css|webmanifest)$/.test(url.pathname);
+  if (shell) {
+    e.respondWith(
+      fetch(e.request).then(r => {
+        if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return r;
+      }).catch(() => caches.match(e.request, { ignoreSearch: true })
+        .then(hit => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+  // Data, fonts and pictures stay cache-first: they are large and rarely change.
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
       if (hit) {

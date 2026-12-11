@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS = {
   audioQuality: '128'
 };
 
-export const AVATARS = ['cat', 'lion', 'panda', 'fox', 'bear', 'rabbit', 'frog', 'owl', 'penguin', 'turtle', 'dolphin', 'butterfly', 'bird', 'koala', 'elephant'];
+export const AVATARS = ['kc01', 'kc07', 'kc09', 'kc10', 'kc12', 'kb01'];
 export const COLORS = ['#12836B', '#F0715B', '#4FA8D8', '#8A7BD8', '#E0A020', '#3C9E6A'];
 
 export const POINTS = {
@@ -238,7 +238,7 @@ export async function createChild({ name, avatar, age, color, from, to, gender }
   const c = {
     id: uid('ch'),
     name: name.trim(),
-    avatar: avatar || AVATARS[0],
+    avatar: avatar || '',
     age: Number(age) || 8,
     color: color || COLORS[0],
     gender: gender === 'girl' ? 'girl' : 'boy',
