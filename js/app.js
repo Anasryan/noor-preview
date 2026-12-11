@@ -227,7 +227,7 @@ async function childHome(c) {
   // one clear thing to do: the first thing still open today
   let next = null;
   if (newA && !ck.newDone) {
-    next = { label: 'حفظ جديد', sub: C.surahName(newA.from.s) + ' ' + C.arNum(newA.from.a) + (newA.to.a !== newA.from.a ? ' — ' + C.arNum(newA.to.a) : ''),
+    next = { label: 'حفظ جديد', sub: rangeLabel(newA.from, newA.to),
       go: '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(newA.from.s, newA.from.a) + '&hl=' + newA.from.s + ':' + newA.from.a };
   } else if (due.length && !ck.reviewDone) {
     next = { label: 'مراجعة', sub: C.arNum(due.length) + ' آية', go: '#/child/' + c.id + '/review' };
@@ -304,6 +304,17 @@ async function childHome(c) {
   app.querySelector('[data-adab]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/adab'; });
   app.querySelector('[data-deeds]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds'; });
   app.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/me'; }));
+}
+
+
+/* One place that turns an assignment into the words on the button.
+   A single ayah reads «البقرة ١», never «البقرة ١ — ٠». */
+function rangeLabel(from, to) {
+  const name = C.surahName(from.s);
+  const a1 = Number(from.a) || 1;
+  const a2 = to ? Number(to.a) : 0;
+  if (!a2 || a2 <= a1) return name + ' ' + C.arNum(a1);
+  return name + ' ' + C.arNum(a1) + ' — ' + C.arNum(a2);
 }
 
 function summariseDue(due) {
