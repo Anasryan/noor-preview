@@ -777,8 +777,8 @@ body.dark .modal-back{background:rgba(4,10,8,.66)}
 body.dark .avatar{background:var(--card2);border-color:var(--line)}
 body.dark .pick button.sel{box-shadow:0 0 0 3px #3A2F1B}
 
-.swatches{display:flex;gap:10px;flex-wrap:wrap;padding:4px 0}
-.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line);transition:transform .1s}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line);transition:transform .1s}
 .sw:active{transform:scale(.94)}
 .sw.sel{box-shadow:0 0 0 3px var(--gold-500)}
 body.dark .sw{border-color:var(--card2)}
