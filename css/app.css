@@ -854,3 +854,23 @@ body.dark .sw{border-color:var(--card2)}
 .world-spark.w2{left:58%;top:16%;animation-delay:-.5s}
 .world-spark.w3{left:78%;top:28%;animation-delay:-1s}
 @media (prefers-reduced-motion:reduce){.world-img{animation-duration:80s}.world-glow{animation-duration:9s}}
+
+/* ---------- the built world: painted plate, constructed building ---------- */
+.world-stage{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.world-plate{position:absolute;inset:0;width:108%;height:100%;object-fit:cover;object-position:50% 54%;
+  margin-inline-start:-4%;animation:worldDrift 38s ease-in-out infinite alternate;will-change:transform}
+.world-stage .mosque{position:absolute;inset:auto 0 -2% 0;width:100%;height:92%;display:block}
+.world-stage .window rect{transition:fill .5s,opacity .5s}
+.world-stage .window.lit rect:first-child{fill:#D4B47A}
+.world-stage .window.lit rect:last-child{opacity:.85}
+.world-stage .lantern rect:nth-child(3){animation:flicker 3s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.95}50%{opacity:.55}}
+.world-stage #clouds{animation:cloudDrift 26s linear infinite}
+.world-stage .stone{transform-box:fill-box;transform-origin:50% 100%;animation:stoneFly .8s cubic-bezier(.2,.9,.25,1) both}
+@keyframes stoneFly{0%{opacity:0;transform:translateY(26px) scale(.6)}60%{opacity:1}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.world-plate{animation-duration:90s}.world-stage #clouds{animation-duration:70s}}
+
+/* the built world sits on the plate; composition of the hero band is still
+   being measured, so the mosque is fitted to the band rather than guessed at */
+.hero.compact .hero-scene.world .mosque{position:absolute;left:0;right:0;bottom:-2%;width:100%;height:92%;inset:auto 0 -2% 0}
+.hero.compact .hero-scene.world .world-plate{object-position:50% 58%}

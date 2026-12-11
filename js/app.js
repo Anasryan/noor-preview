@@ -6,7 +6,8 @@ import * as A from './audio.js';
 import * as Admin from './admin.js';
 import * as L from './learn.js';
 import { avatarSvg, badgeSvg, KIDS } from './avatars.js';
-import { sceneSvg, sceneWideSvg } from './scene.js';
+import { sceneSvg, sceneWideSvg, worldStage } from './scene.js';
+import { worldState } from './world.js';
 import * as W from './wird.js';
 import { wirdRoad } from './path.js';
 import * as V from './voice.js';
@@ -227,6 +228,7 @@ async function childHome(c) {
   const kind = !items.length ? 'ontrack' : allDone ? 'ahead' : doneN === 0 ? 'start' : 'ontrack';
   const msg = encourageFor(kind, new Date().getDate());
   const first = items.find(i => !i.done);
+  const world = await worldState(c.id);
   const praiseNow = praise; praise = null;
   const justNow = justDone; justDone = null;
 
@@ -236,7 +238,7 @@ async function childHome(c) {
     ], actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
     '<div class="wrap narrow">' +
     '<div class="hero compact' + (allDone ? ' complete' : '') + '">' +
-    '<div class="hero-scene"><span class="scene-p">' + sceneSvg(allDone) + '</span><span class="scene-l">' + sceneWideSvg(allDone) + '</span></div>' +
+    '<div class="hero-scene' + (worldStage(allDone, world) ? ' world' : '') + '">' + (worldStage(allDone, world) || ('<span class="scene-p">' + sceneSvg(allDone) + '</span><span class="scene-l">' + sceneWideSvg(allDone) + '</span>')) + '</div>' +
     '<div class="hero-face" data-face>' + avatarSvg(c.avatar, c.color, 96, c.name) + '<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
     '<div class="hero-name">أهلًا ' + UI.esc(c.name) + '</div>' +
     '<div class="hero-msg">' + UI.esc(msg) + '</div>' +
