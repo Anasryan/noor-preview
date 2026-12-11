@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS = {
   audioQuality: '128'
 };
 
-export const AVATARS = ['star', 'heart', 'moon', 'sun', 'leaf', 'flower', 'rocket', 'fish'];
+export const AVATARS = ['cat', 'lion', 'panda', 'fox', 'bear', 'rabbit', 'frog', 'owl', 'penguin', 'turtle', 'dolphin', 'butterfly', 'bird', 'koala', 'elephant'];
 export const COLORS = ['#12836B', '#F0715B', '#4FA8D8', '#8A7BD8', '#E0A020', '#3C9E6A'];
 
 export const POINTS = {
@@ -346,15 +346,15 @@ export async function badgesOf(childId) {
 }
 
 export async function tipsFor(childId) {
-  const today = today();
+  const t0 = today();
   const tips = [];
   const evals = await evalsFor(childId);
   const recent = await db.all('checkins');
   const mine = recent.filter(r => r.childId === childId);
-  const last3 = [0, 1, 2].map(i => addDays(today, -i));
+  const last3 = [0, 1, 2].map(i => addDays(t0, -i));
   const hifzDays = last3.filter(d => mine.some(r => r.date === d && r.newDone)).length;
   const revDays = last3.filter(d => mine.some(r => r.date === d && r.reviewDone)).length;
-  const due = await dueReview(childId, today);
+  const due = await dueReview(childId, t0);
   if (hifzDays === 0 && mine.length) tips.push('محتاج تركز على الحفظ الجديد أكتر — ابدأ بآية واحدة النهارده.');
   if (due.length > 6 && revDays === 0) tips.push('مراجعتك قلت، تعالى نراجع مع بعض شوية كل يوم.');
   if (evals.slice(0, 2).filter(e => e.grade === 'needs').length === 2) tips.push('قبل التسميع: خد نفس هادي وسمّع لنفسك مرة الأول، وبعدها للمعلم.');

@@ -99,7 +99,10 @@ export const ICONS = {
   pen: '<svg viewBox="0 0 24 24" ' + P + '><path d="M16.5 3.5l4 4L8 20H4v-4z"/></svg>',
   check: '<svg viewBox="0 0 24 24" ' + P + '><path d="M5 13l4 4 10-10"/></svg>',
   close: '<svg viewBox="0 0 24 24" ' + P + '><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 20V6M4 20h16"/><path d="M8 16v-4M12 16V9M16 16v-7"/></svg>'
+  chart: '<svg viewBox="0 0 24 24" ' + P + '><path d="M4 20V6M4 20h16"/><path d="M8 16v-4M12 16V9M16 16v-7"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 20s-7-4.6-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.7C19 15.4 12 20 12 20z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" ' + P + '><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" ' + P + '><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>'
 };
 export function icon(name) { return ICONS[name] || ''; }
 

@@ -26,6 +26,12 @@ const ENCOURAGE = {
     'خليك مركز، إنت قريب.',
     'حلو إنك جيت النهارده.'
   ],
+  start: [
+    'يلا نبدأ، آية واحدة بس النهارده.',
+    'بسم الله، نبدأ؟',
+    'البداية أسهل خطوة. يلا.',
+    'أول آية النهارده، وبعدها نرتاح.'
+  ],
   behind: [
     'متقلقش، فاضل شوية صغيرين وتلحق.',
     'لو قسّمنا اللي فات على الأيام الجاية، هتلحق بسهولة.',
@@ -205,100 +211,78 @@ async function dashboard() {
 async function childHome(c) {
   const today = C.today();
   const assigns = await C.assignmentsFor(c.id, today);
-  const newA = assigns.find(a => a.type === 'new');
+  const newA = assigns.filter(a => a.type === 'new').slice(-1)[0] || null;
   const ck = await C.getCheckin(c.id, today);
   const due = await C.dueReview(c.id, today);
-  const badge = C.badgeFor(c.points || 0);
   const streak = await C.streakOf(c.id);
   const conf = await C.confirmFor(c.id, today);
   const doneCount = [ck.newDone, ck.reviewDone, ck.homeworkDone].filter(Boolean).length;
-  const kind = doneCount === 3 ? 'ahead' : doneCount === 0 ? 'behind' : 'ontrack';
+  const anyPlan = !!newA || due.length > 0;
+  const kind = !anyPlan ? 'ontrack' : doneCount === 3 ? 'ahead' : doneCount === 0 ? 'start' : 'ontrack';
   const msg = encourageFor(kind, new Date().getDate());
 
-  const planItems = [];
-  planItems.push({
-    key: 'new', icon: 'book',
-    title: newA ? 'حفظ جديد: ' + C.surahName(newA.from.s) + ' ' + C.arNum(newA.from.a) + (newA.to.a !== newA.from.a ? ' — ' + C.arNum(newA.to.a) : '') : 'حفظ جديد',
-    note: newA ? 'الآيات: ' + C.arNum(C.rangeAyahs(newA.from, newA.to).length) : 'المعلم لسه محددش حفظ النهارده',
-    done: ck.newDone, disabled: !newA,
-    go: newA ? '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(newA.from.s, newA.from.a) + '&hl=' + newA.from.s + ':' + newA.from.a : null
-  });
-  planItems.push({
-    key: 'review', icon: 'review',
-    title: 'مراجعة: ' + (due.length ? C.arNum(due.length) + ' آية' : 'مفيش مراجعة'),
-    note: due.length ? summariseDue(due) : 'تمام، كله متظبط',
-    done: ck.reviewDone, disabled: !due.length,
-    go: due.length ? '#/child/' + c.id + '/review' : null
-  });
-  planItems.push({
-    key: 'homework', icon: 'pen',
-    title: 'الواجب',
-    note: newA && newA.homework ? newA.homework : (conf && conf.status === 'confirmed' ? 'المشرف أكّد الواجب' : 'مفيش واجب مكتوب'),
-    done: ck.homeworkDone, disabled: false, go: null
-  });
+  // one clear thing to do: the first thing still open today
+  let next = null;
+  if (newA && !ck.newDone) {
+    next = { label: 'حفظ جديد', sub: C.surahName(newA.from.s) + ' ' + C.arNum(newA.from.a) + (newA.to.a !== newA.from.a ? ' — ' + C.arNum(newA.to.a) : ''),
+      go: '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(newA.from.s, newA.from.a) + '&hl=' + newA.from.s + ':' + newA.from.a };
+  } else if (due.length && !ck.reviewDone) {
+    next = { label: 'مراجعة', sub: C.arNum(due.length) + ' آية', go: '#/child/' + c.id + '/review' };
+  } else if (!ck.homeworkDone && newA && newA.homework) {
+    next = { label: 'الواجب', sub: newA.homework, go: null };
+  } else if (!newA && !due.length) {
+    next = { label: 'افتح المصحف', sub: 'مفيش خطة من المعلم النهارده', go: '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(c.pos.s, c.pos.a) };
+  }
+  const chips = [
+    { k: 'حفظ', on: ck.newDone },
+    { k: 'مراجعة', on: ck.reviewDone },
+    { k: 'واجب', on: ck.homeworkDone }
+  ];
 
-  app.innerHTML = UI.topbar({ title: c.name, back: true, actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
-    '<div class="wrap">' +
-    '<div class="card" style="display:flex;gap:14px;align-items:center">' +
-    '<div class="avatar" style="margin:0;border-color:' + c.color + '33">' + avatarSvg(c.avatar, c.color, 62) + '</div>' +
-    '<div style="flex:1">' +
-    '<div style="font-size:22px;font-weight:900">أهلًا ' + UI.esc(c.name) + '</div>' +
-    '<div class="pill-row" style="justify-content:flex-start">' +
-    '<span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + C.arNum(c.points || 0) + ' نقطة</span>' +
-    (streak > 1 ? '<span class="pill green">' + C.arNum(streak) + ' يوم متواصل</span>' : '') +
-    '<span class="pill ' + (doneCount === 3 ? 'green' : 'gray') + '">أنجزت ' + C.arNum(doneCount) + ' من ٣</span>' +
-    '</div></div></div>' +
-    '<div class="card" style="background:var(--green-soft);border-color:transparent"><p style="font-weight:700">' + UI.esc(msg) + '</p></div>' +
-    '<h2 class="section-title">اليوم عليك</h2>' +
-    '<div class="plan">' + planItems.map(p =>
-      '<div class="plan-item ' + (p.done ? 'done' : '') + '" data-plan="' + p.key + '">' +
-      '<span class="tick">' + UI.icon('check') + '</span><span class="emoji">' + UI.icon(p.icon) + '</span>' +
-      '<div class="plan-body"><div class="plan-title">' + UI.esc(p.title) + '</div><div class="plan-note">' + UI.esc(p.note) + '</div></div>' +
-      (p.go ? '<button class="btn sm ghost" data-go="' + p.go + '">افتح</button>' : '') +
-      '</div>').join('') + '</div>' +
-    '<div class="btn-row" style="margin-top:18px">' +
-    '<button class="btn sky" data-mushaf>' + UI.icon('book') + ' المصحف</button>' +
-    '<button class="btn ghost" data-adab>نية وأدب اليوم</button>' +
-    '<button class="btn ghost" data-nawawi>الأربعين النووية</button>' +
-    '<button class="btn ghost" data-deeds>اعمل حاجة حلوة</button>' +
-    '<button class="btn ghost" data-me>' + UI.icon('user') + ' ملفي</button>' +
+  app.innerHTML = UI.topbar({ title: c.name, actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
+    '<div class="wrap narrow">' +
+    '<div class="hero">' +
+    '<div class="hero-face">' + avatarSvg(c.avatar, c.color, 96) + '</div>' +
+    '<div class="hero-name">أهلًا ' + UI.esc(c.name) + '</div>' +
+    '<div class="hero-msg">' + UI.esc(msg) + '</div>' +
+    (next
+      ? '<button class="cta" data-next>' + UI.icon('play') + '<span>' + UI.esc(next.label) + '</span></button>' +
+        '<div class="cta-sub">' + UI.esc(next.sub) + '</div>'
+      : '<button class="cta done" data-next>' + UI.icon('check') + '<span>خلصت النهارده</span></button>' +
+        '<div class="cta-sub">' + (streak > 1 ? C.arNum(streak) + ' أيام متواصلة' : 'شغل حلو') + '</div>') +
+    '<div class="chips">' + chips.map(x => '<span class="chip ' + (x.on ? 'on' : '') + '">' + (x.on ? UI.icon('check') : '') + x.k + '</span>').join('') + '</div>' +
     '</div>' +
-    '<p class="hint" style="margin-top:14px">لو الأب أو المعلم عايز يعدّل، بيتعمل من حساب المعلم بكلمة السر.</p>' +
+
+    '<div class="tiles">' +
+    '<button class="tile" data-mushaf><span class="tile-ic">' + UI.icon('book') + '</span><span>المصحف</span></button>' +
+    '<button class="tile" data-nawawi><span class="tile-ic">' + UI.icon('list') + '</span><span>الأربعين</span></button>' +
+    '</div>' +
+    '<div class="tiles three">' +
+    '<button class="tile small" data-adab><span class="tile-ic">' + UI.icon('pen') + '</span><span>نية وأدب</span></button>' +
+    '<button class="tile small" data-deeds><span class="tile-ic">' + UI.icon('heart') + '</span><span>حاجة حلوة</span></button>' +
+    '<button class="tile small" data-me><span class="tile-ic">' + UI.icon('chart') + '</span><span>ملفي</span></button>' +
+    '</div>' +
+    '<p class="hint" style="text-align:center;margin-top:14px">' +
+      ((c.points || 0) > 0 ? 'عندك ' + C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ') +
+      (conf && conf.status === 'confirmed' ? ' • المشرف أكّد واجبك' : '') + '</p>' +
     '</div>';
 
+  const goNext = async () => {
+    if (!next) return UI.toast('خلصت كل حاجة النهارده');
+    if (next.go) { location.hash = next.go; return; }
+    const cur = await C.getCheckin(c.id, today);
+    cur.homeworkDone = !cur.homeworkDone;
+    await C.saveCheckin(cur);
+    if (cur.homeworkDone) await C.setConfirm(c.id, today, 'homework', 'pending', '');
+    UI.toast(cur.homeworkDone ? 'تم، هستنى تأكيد المشرف' : 'اتشال');
+    childHome(c);
+  };
+  app.querySelector('[data-next]').addEventListener('click', goNext);
   app.querySelector('[data-mushaf]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(c.pos.s, c.pos.a); });
-  app.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/me'; }));
-  app.querySelector('[data-adab]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/adab'; });
   app.querySelector('[data-nawawi]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/nawawi'; });
+  app.querySelector('[data-adab]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/adab'; });
   app.querySelector('[data-deeds]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds'; });
-
-  app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); location.hash = b.dataset.go; }));
-  app.querySelectorAll('[data-plan]').forEach(el => el.addEventListener('click', async () => {
-    const key = el.dataset.plan;
-    if (key === 'homework') {
-      const cur = await C.getCheckin(c.id, today);
-      cur.homeworkDone = !cur.homeworkDone;
-      await C.saveCheckin(cur);
-      if (cur.homeworkDone) await C.setConfirm(c.id, today, 'homework', 'pending', '');
-      UI.toast(cur.homeworkDone ? 'تم، هستنى تأكيد المشرف' : 'اتشال');
-      return childHome(c);
-    }
-    if (key === 'new') {
-      const a = await C.assignmentsFor(c.id, today);
-      const n = a.find(x => x.type === 'new');
-      if (!n) return UI.toast('مفيش حفظ جديد النهارده');
-      const cur = await C.getCheckin(c.id, today);
-      cur.newDone = !cur.newDone;
-      await C.saveCheckin(cur);
-      if (cur.newDone) { await C.award(c, 'new', C.POINTS.new, today); UI.toast('+٢٠ نقطة للحفظ الجديد'); }
-      return childHome(c);
-    }
-    if (key === 'review') {
-      const d = await C.dueReview(c.id, today);
-      if (!d.length) return UI.toast('مفيش مراجعة النهارده');
-      location.hash = '#/child/' + c.id + '/review';
-    }
-  }));
+  app.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/me'; }));
 }
 
 function summariseDue(due) {
@@ -548,7 +532,8 @@ async function profileScreen(c) {
     '<div class="card" style="text-align:center">' +
     '<div class="avatar" style="width:96px;height:96px;border-color:' + c.color + '33">' + avatarSvg(c.avatar, c.color, 90) + '</div>' +
     '<h2>' + UI.esc(c.name) + '</h2>' +
-    '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + C.arNum(c.points || 0) + ' نقطة</span>' +
+    '<button class="btn ghost sm" data-change-avatar style="margin:2px 0 12px">غيّر شكلي</button>' +
+    '<div class="pill-row"><span class="pill">' + badgeSvg(badge.icon, 18) + ' ' + badge.label + '</span><span class="pill green">' + ((c.points || 0) > 0 ? C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ') + '</span>' +
     (streak > 1 ? '<span class="pill coral">' + C.arNum(streak) + ' يوم متواصل</span>' : '') + '</div>' +
     (nextTier ? '<p class="hint" style="margin-top:10px">فاضلك <b>' + C.arNum(toTop) + '</b> نقطة وتوصل للوسام اللي بعده</p>' : '') +
     '</div>' +
@@ -572,20 +557,23 @@ async function profileScreen(c) {
     '<div class="card"><div class="btn-row">' + badges.map(b =>
       '<span class="badge-chip" style="opacity:' + (b.earned ? 1 : 0.4) + '"><span class="b">' + badgeSvg(b.icon, 30) + '</span>' + UI.esc(b.label) + (b.need ? '<span class="hint">' + C.arNum(b.need) + ' نقطة</span>' : '') + '</span>'
     ).join('') + '</div></div>' +
-
-    '<h2 class="section-title">تقييمات التسميع</h2>' +
-    (evals.length ? '<div class="card"><div class="table-wrap"><table><tr><th>التاريخ</th><th>التقييم</th><th>ملاحظة</th></tr>' +
-      evals.slice(0, 10).map(e => '<tr><td>' + C.prettyDate(e.date) + '</td><td>' + C.GRADES[e.grade].label + '</td><td>' + UI.esc(e.note || '—') + '</td></tr>').join('') +
-      '</table></div></div>' : '<div class="card"><p class="hint">لسه مفيش تقييمات.</p></div>') +
-
-    '<h2 class="section-title">جدول النقاط</h2>' +
-    '<div class="card"><div class="table-wrap"><table><tr><th>العمل</th><th>النقاط</th></tr>' +
-    Object.entries(C.REASON_LABELS).map(([k, l]) => {
-      const pts = { new: C.POINTS.new, review: C.POINTS.review, homework: C.POINTS.homework, checkin: C.POINTS.checkin, eval_excellent: C.POINTS.eval_excellent, eval_vgood: C.POINTS.eval_vgood, eval_good: C.POINTS.eval_good, eval_needs: C.POINTS.eval_needs }[k];
-      return '<tr><td>' + l + '</td><td>' + C.arNum(pts) + '</td></tr>';
-    }).join('') + '</table></div></div>' +
     '</div>';
+  const cb = app.querySelector('[data-change-avatar]');
+  if (cb) cb.addEventListener('click', () => {
+    const m2 = UI.modal({ title: 'اختار شكلك', body: '<div class="avatar-pick" data-av>' +
+      C.AVATARS.map(k => '<button type="button" data-a="' + k + '" class="' + (k === c.avatar ? 'sel' : '') + '">' + avatarSvg(k, c.color, 52) + '</button>').join('') +
+      '</div>', buttons: [{ label: 'خلاص', cls: 'primary', onClick: async (close) => {
+        const k = m2.root.querySelector('[data-av] .sel')?.dataset.a;
+        if (k && k !== c.avatar) { const fresh = C.child(c.id); fresh.avatar = k; await C.saveChild(fresh); }
+        close(); UI.renderRoute();
+      } }] });
+    m2.root.querySelectorAll('[data-av] button').forEach(b2 => b2.addEventListener('click', () => {
+      m2.root.querySelectorAll('[data-av] button').forEach(x => x.classList.remove('sel'));
+      b2.classList.add('sel');
+    }));
+  });
 }
+
 
 /* ================= start ================= */
 boot();

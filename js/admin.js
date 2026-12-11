@@ -113,7 +113,7 @@ function childForm(c) {
       '<label class="field"><span>لون البطاقة</span><select class="input" data-color>' + C.COLORS.map(x => '<option value="' + x + '"' + (x === cur.color ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
       '</div>' +
       '<div class="field"><span>الشكل</span><div class="avatar-pick" data-av>' +
-      C.AVATARS.map(a => '<button type="button" data-a="' + a + '" class="' + (a === cur.avatar ? 'sel' : '') + '">' + avatarSvg(a, cur.color, 34) + '</button>').join('') +
+      C.AVATARS.map(a => '<button type="button" data-a="' + a + '" class="' + (a === cur.avatar ? 'sel' : '') + '">' + avatarSvg(a, cur.color, 40) + '</button>').join('') +
       '</div></div>' +
       (isNew ? '<div class="row">' +
         '<label class="field"><span>واقف عند سورة</span>' + surahSelect('fs', cur.pos.s) + '</label>' +
