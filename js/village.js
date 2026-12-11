@@ -96,7 +96,7 @@ export function villageHtml(rows, mode) {
       '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - fh - 2) + 'px;width:' + kw + 'px;gap:' + Math.max(1, Math.round(fs * 0.35)) + 'px">' +
         '<span class="v-name" style="font-size:' + fs + 'px;padding:' + Math.max(0, Math.round(fs * 0.10)) + 'px ' + Math.round(fs * 0.42) + 'px;border-radius:' + Math.round(fs * 1.0) + 'px">' +
           medalInline(badge, fs) + '<i class="v-nm">' + esc(shortName(r.c.name)) + '</i></span>' +
-        scoreChip(r, mode, fs, crowded) +
+        scoreChip(r, mode, fs, crowded || fh < 60) +
       '</div>' +
       '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(GROUND - fh) + 'px;width:' + fw + 'px;height:' + fh + 'px">' +
         (FIG_FALLBACK ? figureSvg(r.c.gender === 'girl' ? 'girl' : 'boy', fw, esc(r.c.id)) : figureImg(r.c, fh)) +
@@ -116,7 +116,7 @@ export function villageHtml(rows, mode) {
 // قبل كده كانت بتتحط فوق القبة، وفي الصفوف الزحمة كانت بتطفو في الهوا.
 function medalInline(badge, fs) {
   if (!badge) return '';
-  const s = Math.round(fs * 1.45);
+  const s = Math.round(fs * 1.12);
   if (badge === 'crown') return '<span class="v-med v-med-crown" style="width:' + s + 'px;height:' + s + 'px">' + badgeSvg('crown', s) + '</span>';
   return '<span class="v-med v-med-n" data-medal="' + badge + '" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.74) + 'px">' + (badge === 'silver' ? 2 : 3) + '</span>';
 }
