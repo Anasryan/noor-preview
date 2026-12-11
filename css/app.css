@@ -40,6 +40,12 @@
   --shadow-lg:0 20px 44px rgba(14,40,33,.16);
   --r:22px; --r-sm:14px;
   --ic-stroke:1.7;
+
+  /* ===== motion — one vocabulary, transform and opacity only ===== */
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --t-press:150ms; --t-lift:180ms; --t-fade:250ms;
+  --t-shake:400ms; --t-glow:500ms; --t-hop:500ms; --t-walk:1000ms;
+  --t-drop:400ms; --t-pop:300ms; --t-zoom:800ms; --t-face:400ms; --t-count:1000ms;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -111,7 +117,8 @@ body.dark .topbar{background:var(--emerald-950)}
 .narrow{max-width:640px}
 
 /* ---------- cards ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);transition:transform var(--t-lift) var(--ease),box-shadow var(--t-lift) var(--ease)}
+.card:active{transform:translateY(-5px)}
 .card + .card{margin-top:14px}
 .card h2{font-size:19px;margin-bottom:6px}
 .card .sub{color:var(--muted);font-size:14px}
@@ -152,9 +159,9 @@ body.dark .topbar{background:var(--emerald-950)}
   white-space:normal;text-align:center;line-height:1.35;min-width:0;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:13px 22px;border-radius:16px;border:none;background:var(--green);color:#fff;
-  font-weight:800;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .1s,filter .15s;
+  font-weight:800;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform var(--t-press) var(--ease),filter .15s;
 }
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.btn:active{transform:scale(.95);box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
 .btn.gold{background:var(--gold);color:#4a3406}
 .btn.coral{background:var(--coral);color:#fff}
@@ -786,3 +793,20 @@ body.dark .pick button.sel{box-shadow:0 0 0 3px #3A2F1B}
 .sw:active{transform:scale(.94)}
 .sw.sel{box-shadow:0 0 0 3px var(--gold-500)}
 body.dark .sw{border-color:var(--card2)}
+
+/* ---------- feedback: shake, glow, hop, praise ---------- */
+@keyframes shakeX{
+  0%,100%{transform:translateX(0)}
+  12%{transform:translateX(-6px)} 25%{transform:translateX(6px)}
+  37%{transform:translateX(-5px)} 50%{transform:translateX(5px)}
+  62%{transform:translateX(-3px)} 75%{transform:translateX(3px)}
+  87%{transform:translateX(-2px)}
+}
+.shake{animation:shakeX var(--t-shake) var(--ease)}
+.wrong{background:var(--coral-soft)!important;border-color:var(--coral)!important}
+@keyframes goldGlow{0%{box-shadow:0 0 0 0 rgba(211,176,113,0)}35%{box-shadow:0 0 0 7px rgba(211,176,113,.42)}100%{box-shadow:0 0 0 0 rgba(211,176,113,0)}}
+.glow{animation:goldGlow var(--t-glow) ease-out}
+@keyframes hopUp{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
+.hop{animation:hopUp var(--t-hop) var(--ease)}
+@keyframes praiseIn{0%{opacity:0;transform:scale(.5)}55%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+.praise-in{animation:praiseIn .5s var(--ease)}
