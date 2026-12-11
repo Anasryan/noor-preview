@@ -11,11 +11,14 @@
 import { avatarSvg, badgeSvg } from './avatars.js';
 import { mosqueSvg } from './world.js';
 import { figureSvg } from './figure.js';
+import { figureImg, FIG_RATIO } from './figureimg.js';
 
 const PLATE = 'css/worlds/night-plate.webp';
 const H = 340;              // ارتفاع المشهد
 const PLATE_GROUND = 505;   // خط الأرض في صورة الخلفية (من ٩٠٠)
 const FIT_MAX = 6;          // لحد كام طفل المشهد بيوسعهم من غير سحب
+// لو الصور المرسومة مش موجودة، بنرجع للمتجه
+const FIG_FALLBACK = false;
 
 const NEUTRAL = { surahs: 0, recitations: 0, reviews: 0, juz: 0, deeds: 0, khatm: false, stones: 0, windows: 0, lanterns: 0 };
 
@@ -43,7 +46,9 @@ export function villageHtml(rows, mode) {
   const vw = Math.min(Math.max(window.innerWidth || 360, 320), 900);
   const scroll = n > FIT_MAX;
   const W = scroll ? n * 152 : vw;
-  const PAD = scroll ? 26 : Math.round(vw * 0.03);
+  // لو الصف زحمة، الحشو بيبقى بنص عرض فقاعة الاسم عشان أول وآخر اسم ما يتقصّوش
+  const crowded = n > 4;
+  const PAD = scroll ? 26 : (crowded ? 30 : Math.round(vw * 0.03));
   const step = scroll ? 152 : (W - PAD * 2) / n;
   // الخلفية بتتغطى على المشهد (cover) فخط الأرض بيتحسب من التغطية نفسها
   const scale = Math.max(W / 1600, H / 900);
@@ -54,20 +59,23 @@ export function villageHtml(rows, mode) {
   const plots = rows.map((r, i) => {
     const st = hidden ? NEUTRAL : r.w;
     const grow = hidden ? 0 : Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
-    const canvas = Math.min(400, Math.max(92, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
+    const canvas = Math.min(400, Math.max(135, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
     const cx = W - PAD - i * step - step / 2;
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
     const crown = Math.round(Math.min(34, Math.max(22, canvas * 0.16)));
     // الأول تاج، والتاني فضي، والتالت برونزي — ولو حد متعادل في الأول بياخد تاج زي صاحبه
     const has = mode !== 'hidden' && scoreOf(r.w) > 0;
-    const badge = !has ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
+    // في صف زحمة الميداليات بتطفو فوق القباب فبتتشال، والترتيب ظاهر في القايمة تحت
+    const badge = (crowded || !has) ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
     const lead = badge === 'crown';
     const num = Math.round(Math.min(30, Math.max(20, canvas * 0.15)));
     // طول الطفل = طول باب المسجد المرسوم في البلاطة (~116px على 360px عرض)،
     // مش نسبة عشوائية من عرض اللوحة: الباب قده، فالنسبة تفضل صح في أي مقاس.
-    const fw = Math.round(Math.min(74, Math.max(12, canvas * 0.143)));
-    const fh = Math.round(fw * 2.3);
+    // طول الطفل = طول باب المسجد (116px على 360px عرض = 0.327 من عرض اللوحة)
+    // سقف ١٢٠px = طول الباب اللي أنس وافق عليه في PROP-PAIR، والأرضية ٢٨px للصفوف الزحمة
+    const fh = Math.round(Math.min(120, Math.max(28, canvas * 0.327)));
+    const fw = Math.round(fh * FIG_RATIO);
     // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
     const fs = Math.round(Math.min(12, Math.max(9, fh * 0.078)));
     const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
@@ -79,12 +87,12 @@ export function villageHtml(rows, mode) {
           ? '<span class="v-crown" data-medal="crown" style="top:0;left:0;opacity:0;width:' + crown + 'px">' + badgeSvg('crown', crown) + '</span>'
           : '<span class="v-crown v-num" data-medal="' + badge + '" style="top:0;left:0;opacity:0;width:' + num + 'px;height:' + num + 'px;font-size:' + Math.round(num * 0.58) + 'px">' + (badge === 'silver' ? 2 : 3) + '</span>') : '') +
       '</div>' +
-      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - 4) + 'px;width:' + kw + 'px">' +
-        '<span class="v-name" style="font-size:' + fs + 'px;padding:1px ' + Math.round(fs * 0.7) + 'px">' + esc(shortName(r.c.name)) + '</span>' +
-        scoreChip(r, mode, fs) +
+      '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - fh - 3) + 'px;width:' + kw + 'px">' +
+        '<span class="v-name' + (crowded ? ' v-name-1' : '') + '" style="font-size:' + fs + 'px;padding:1px ' + Math.round(fs * 0.7) + 'px">' + esc(shortName(r.c.name)) + '</span>' +
+        scoreChip(r, mode, fs, crowded) +
       '</div>' +
-      '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(GROUND - fh + 4) + 'px">' +
-        figureSvg(r.c.gender === 'girl' ? 'girl' : 'boy', fw, esc(r.c.id)) +
+      '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(GROUND - fh) + 'px;width:' + fw + 'px;height:' + fh + 'px">' +
+        (FIG_FALLBACK ? figureSvg(r.c.gender === 'girl' ? 'girl' : 'boy', fw, esc(r.c.id)) : figureImg(r.c, fh)) +
       '</div>';
   }).join('');
 
@@ -97,9 +105,11 @@ export function villageHtml(rows, mode) {
     '</div></div></div>';
 }
 
-function scoreChip(r, mode, fs) {
+function scoreChip(r, mode, fs, crowded) {
   fs = fs || 11;
   if (mode === 'hidden') return '';
+  // في صف زحمة (٥ أطفال وأكتر) الرقم بيلغي الفقاعة، والنتيجة موجودة في القايمة تحت
+  if (crowded) return '';
   if (mode === 'grades') {
     const n = [r.ck.newDone, r.ck.reviewDone, r.ck.homeworkDone].filter(Boolean).length;
     return '<span class="v-score" style="font-size:' + (fs - 1) + 'px">' + n + ' من 3</span>';

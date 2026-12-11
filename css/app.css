@@ -951,7 +951,7 @@ body.dark .hero-name{color:var(--ink)}
   box-shadow:0 3px 8px rgba(30,40,50,.45),inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1.5px rgba(255,255,255,.55)}
 .v-crown.v-num[data-medal="bronze"]{background:linear-gradient(180deg,#FBE3C4,#D29A5E 62%,#A96F36);
   box-shadow:0 3px 8px rgba(70,40,10,.45),inset 0 1px 0 rgba(255,255,255,.75),0 0 0 1.5px rgba(255,246,232,.5)}
-.v-kid{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+.v-kid{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column-reverse;align-items:center;gap:3px;pointer-events:none}
 .v-av{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--ivory-50);
   box-shadow:0 3px 10px rgba(60,40,10,.40),0 0 0 3px rgba(255,251,240,.9);display:block}
 .v-name{font-size:12px;font-weight:800;color:#2C2110;background:rgba(255,250,240,.95);border-radius:14px;padding:1px 10px;
@@ -983,3 +983,14 @@ body.dark .v-hint{background:rgba(0,0,0,.45)}
 @keyframes figSway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
 @keyframes figBlink{0%,96%,100%{opacity:0}97.5%{opacity:1}98.8%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fig .fig-breathe,.fig .fig-head,.fig .fig-lids{animation:none}}
+
+/* ===== الشخصيات المرسومة: صورة واحدة لكل طفل، حركة على الصورة نفسها ===== */
+.v-figwrap img.fig-img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;
+  transform-origin:50% 100%;animation:figBreatheImg 5.2s ease-in-out infinite}
+.v-figwrap img.fig-img{will-change:transform}
+@keyframes figBreatheImg{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1px) scaleY(1.012)}}
+.v-figwrap img.fig-img.fig-sway{animation:figBreatheImg 5.2s ease-in-out infinite,figSwayImg 7.4s ease-in-out infinite}
+@keyframes figSwayImg{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.55deg)}}
+@media (prefers-reduced-motion:reduce){.v-figwrap img.fig-img,.v-figwrap img.fig-img.fig-sway{animation:none}}
+/* صف زحمة: اسم واحد على سطر، مقصوص بنقاط لو طويل */
+.v-name.v-name-1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none}
