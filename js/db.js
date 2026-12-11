@@ -1,7 +1,7 @@
 // IndexedDB helpers — no dependencies
 const DB_NAME = 'noor-db';
-const DB_VER = 3;
-const STORES = ['kv', 'children', 'assignments', 'review', 'checkins', 'evals', 'confirms', 'marks', 'points', 'mistakes', 'remedies', 'deeds', 'private'];
+const DB_VER = 4;
+const STORES = ['kv', 'children', 'assignments', 'review', 'checkins', 'evals', 'confirms', 'marks', 'points', 'mistakes', 'remedies', 'deeds', 'private', 'wird'];
 
 let _db = null;
 

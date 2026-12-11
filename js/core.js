@@ -232,13 +232,14 @@ export async function saveChild(c) {
   if (i === -1) S.children.push(c); else S.children[i] = c;
   return c;
 }
-export async function createChild({ name, avatar, age, color, from, to }) {
+export async function createChild({ name, avatar, age, color, from, to, gender }) {
   const c = {
     id: uid('ch'),
     name: name.trim(),
     avatar: avatar || AVATARS[0],
     age: Number(age) || 8,
     color: color || COLORS[0],
+    gender: gender === 'girl' ? 'girl' : 'boy',
     pos: from && to ? nextAfter(to) : { s: 1, a: 1 },
     points: 0,
     createdAt: Date.now()

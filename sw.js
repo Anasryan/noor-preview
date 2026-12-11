@@ -1,4 +1,4 @@
-const CACHE = 'noor-app-v4';
+const CACHE = 'noor-app-v6';
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
@@ -18,7 +18,11 @@ const SHELL = [
   "./data/niyyat-adab.json",
   "./data/nawawi.json",
   "./js/learn.js",
+  "./js/path.js",
   "./js/avatars.js",
+  "./js/wird.js",
+  "./js/scene.js",
+  "./js/voice.js",
   "./js/deeds.js"
 ];
 

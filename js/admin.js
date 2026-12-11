@@ -3,6 +3,8 @@ import { db } from './db.js';
 import * as UI from './ui.js';
 import * as AUDIO from './audio.js';
 import { avatarSvg } from './avatars.js';
+import * as W from './wird.js';
+import * as V from './voice.js';
 
 const app = document.getElementById('app');
 
@@ -106,27 +108,23 @@ export async function teacherScreen(r) {
 
 function planSheet(c, today) {
   const m = UI.modal({
-    title: 'حفظ ' + c.name,
-    wide: true,
+    title: 'ورد ' + c.name,
     body:
-      '<div class="row">' +
-      '<label class="field"><span>من سورة</span>' + surahSelect('fs', c.pos.s) + '</label>' +
-      '<label class="field"><span>من آية</span>' + ayahInput('fa', c.pos.a) + '</label>' +
-      '<label class="field"><span>إلى آية</span>' + ayahInput('ta', c.pos.a) + '</label>' +
-      '</div>' +
-      '<label class="field"><span>الواجب (اختياري)</span><textarea data-hw placeholder="مثال: اسمعها ٥ مرات"></textarea></label>',
+      '<label class="field"><span>الصفحة الجديدة</span><input class="input" type="number" min="1" max="604" data-page placeholder="مثال: ٥٨"></label>' +
+      '<label class="field"><span>ومراجعة كام صفحة وراها</span><input class="input" type="number" min="0" max="20" value="0" data-rc></label>' +
+      '<label class="field"><span>واجب (اختياري)</span><input class="input" data-note placeholder="مثال: اسمعها ٣ مرات"></label>' +
+      '<p class="hint" style="margin-top:6px">التلميذ بيعلم على اللي عمله. اللي مايعملوش بيتنقل لوحده لبكرة.</p>',
     buttons: [
       { label: 'إلغاء', cls: 'ghost' },
       { label: 'حدد', cls: 'primary', onClick: async (close) => {
-        const fs = Number(m.root.querySelector('[data-fs]').value);
-        const fa = Number(m.root.querySelector('[data-fa]').value) || 1;
-        const ta = Number(m.root.querySelector('[data-ta]').value) || fa;
-        if (ta < fa) return UI.toast('آخر آية لازم تكون بعد أول آية');
-        if (ta > C.ayahCount(fs)) return UI.toast('السورة فيها ' + C.ayahCount(fs) + ' آية بس');
-        const hw = m.root.querySelector('[data-hw]').value.trim();
-        await C.assignNewHifz(c, { s: fs, a: fa }, { s: fs, a: ta }, { reviewCount: 10, homework: hw, date: today, assignedBy: 'teacher', scope: 'child' });
+        const page = Number(m.root.querySelector('[data-page]').value) || 0;
+        const rc = Number(m.root.querySelector('[data-rc]').value) || 0;
+        const note = m.root.querySelector('[data-note]').value.trim();
+        if (!page && !note) return UI.toast('اكتب صفحة أو واجب');
+        if (page > 604) return UI.toast('المصحف ٦٠٤ صفحة');
+        const made = await W.setDay(c.id, today, { page, reviewCount: rc, note, by: 'teacher' });
         close();
-        UI.toast('تم تحديد ' + C.surahName(fs) + ' ' + C.arNum(fa) + '—' + C.arNum(ta));
+        UI.toast('اتحدد: ' + C.arNum(made.length) + ' حاجة النهارده');
         UI.renderRoute();
       } }
     ]
@@ -188,6 +186,9 @@ function childForm(c) {
       '<label class="field"><span>السن</span><input class="input" type="number" min="4" max="16" data-age value="' + cur.age + '"></label>' +
       '<label class="field"><span>لون البطاقة</span><select class="input" data-color>' + C.COLORS.map(x => '<option value="' + x + '"' + (x === cur.color ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
       '</div>' +
+      '<div class="field"><span>الطفل</span><div class="tabs" data-gender>' +
+      ['boy:ولد', 'girl:بنت'].map(x => { const [kk, ll] = x.split(':'); return '<button type="button" class="tab ' + ((cur.gender || 'boy') === kk ? 'active' : '') + '" data-g="' + kk + '">' + ll + '</button>'; }).join('') +
+      '</div></div>' +
       '<div class="field"><span>الشكل</span><div class="avatar-pick" data-av>' +
       C.AVATARS.map(a => '<button type="button" data-a="' + a + '" class="' + (a === cur.avatar ? 'sel' : '') + '">' + avatarSvg(a, cur.color, 40) + '</button>').join('') +
       '</div></div>' +
@@ -203,12 +204,13 @@ function childForm(c) {
         const avatar = root.querySelector('[data-av] .sel')?.dataset.a || C.AVATARS[0];
         const age = Number(root.querySelector('[data-age]').value) || 8;
         const color = root.querySelector('[data-color]').value;
+        const gender = root.querySelector('[data-gender] .active')?.dataset.g || 'boy';
         if (isNew) {
           const from = { s: Number(root.querySelector('[data-fs]').value), a: Number(root.querySelector('[data-fa]').value) || 1 };
-          await C.createChild({ name, avatar, age, color, from, to: from });
+          await C.createChild({ name, avatar, age, color, from, to: from, gender });
         } else {
           const fresh = C.child(cur.id);
-          Object.assign(fresh, { name, avatar, age, color });
+          Object.assign(fresh, { name, avatar, age, color, gender });
           await C.saveChild(fresh);
         }
         close();
@@ -217,6 +219,10 @@ function childForm(c) {
       } }
     ]
   });
+  m.root.querySelectorAll('[data-gender] .tab').forEach(b => b.addEventListener('click', () => {
+    m.root.querySelectorAll('[data-gender] .tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
   m.root.querySelectorAll('[data-av] button').forEach(b => b.addEventListener('click', () => {
     m.root.querySelectorAll('[data-av] button').forEach(x => x.classList.remove('sel'));
     b.classList.add('sel');
@@ -310,6 +316,10 @@ export async function settingsScreen(r) {
     '<div class="btn-row" style="margin-top:10px">' +
     Object.entries(AUDIO.EDITIONS).map(([k, v]) => '<button class="btn ' + (AUDIO.getEdition() === k ? '' : 'ghost') + '" data-ed="' + k + '">' + v.label + '</button>').join('') +
     '</div></div>' +
+    '<div class="card"><h2>صوت التشجيع</h2>' +
+    '<p class="sub" data-voice-status>بنتأكد من صوت الجهاز…</p>' +
+    '<div class="btn-row" style="margin-top:10px"><button class="btn ghost" data-voicetest>اسمع تجربة</button></div>' +
+    '<p class="hint" style="margin-top:8px">لو التجربة ما طلعتش صوت، الجهاز محتاج يحمّل اللغة العربية: الإعدادات ← إمكانية الوصول ← تحويل النص لكلام ← تثبيت بيانات الصوت ← العربية. الطفل بيشوف الثناء مكتوب وبيسمع النغمة في كل الأحوال، والصوت زيادة.</p></div>' +
     '<div class="card"><h2>الوضع الليلي</h2>' +
     '<button class="btn ghost" data-dark>' + (s.dark ? 'إيقاف الوضع الليلي' : 'تشغيل الوضع الليلي') + '</button></div>' +
     '<div class="card"><h2>كلمات السر</h2>' +
@@ -333,6 +343,22 @@ export async function settingsScreen(r) {
     UI.toast('اتغيّر صوت التلاوة');
     UI.renderRoute();
   }));
+  const vstat = app.querySelector('[data-voice-status]');
+  if (vstat) {
+    const paint = () => {
+      const st = V.status();
+      vstat.textContent = st.ok
+        ? 'صوت عربي موجود على الجهاز (' + st.name + '). الكلام بيطلع من الجهاز نفسه، مفيش أي تحميل في التطبيق.'
+        : 'مفيش صوت عربي متسطّب على الجهاز ده، فالطفل مش هيسمع الكلام، بس هيشوف الثناء مكتوب ويسمع النغمة.';
+    };
+    paint();
+    V.waitForVoice(1800).then(paint);
+  }
+  const vtest = app.querySelector('[data-voicetest]');
+  if (vtest) vtest.addEventListener('click', async () => {
+    const ok = await V.speak('thanks');
+    UI.toast(ok ? 'اتكلم' : 'مفيش صوت عربي على الجهاز — حمّل بيانات الصوت من إعدادات أندرويد');
+  });
   app.querySelector('[data-dark]').addEventListener('click', async () => {
     await C.saveSettings({ dark: !s.dark });
     document.body.classList.toggle('dark', !s.dark);

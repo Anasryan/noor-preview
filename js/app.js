@@ -6,6 +6,10 @@ import * as A from './audio.js';
 import * as Admin from './admin.js';
 import * as L from './learn.js';
 import { avatarSvg, badgeSvg } from './avatars.js';
+import { sceneSvg, sceneWideSvg } from './scene.js';
+import * as W from './wird.js';
+import { wirdRoad } from './path.js';
+import * as V from './voice.js';
 import * as D from './deeds.js';
 
 const app = document.getElementById('app');
@@ -209,112 +213,108 @@ async function dashboard() {
 }
 
 /* ================= child home ================= */
+let praise = null; // ثناء مرة واحدة بعد ما الطفل يخلّص عنصر
+let justDone = null; // المحطة اللي لسه اتقفلت، عشان تنط نطة واحدة
+
 async function childHome(c) {
   const today = C.today();
-  const assigns = await C.assignmentsFor(c.id, today);
-  const newA = assigns.filter(a => a.type === 'new').slice(-1)[0] || null;
-  const ck = await C.getCheckin(c.id, today);
-  const due = await C.dueReview(c.id, today);
+  await W.carryOver(c.id, today);
+  const items = await W.itemsFor(c.id, today);
+  const doneN = items.filter(i => i.done).length;
+  const allDone = items.length > 0 && doneN === items.length;
   const streak = await C.streakOf(c.id);
   const conf = await C.confirmFor(c.id, today);
-  const recited = !!(conf && conf.tasmeeStatus && conf.tasmeeStatus !== 'none');
-  const target = newA ? newA.from : (due[0] ? { s: due[0].s, a: due[0].a } : c.pos);
-  const doneCount = [ck.newDone, ck.reviewDone, ck.homeworkDone].filter(Boolean).length;
-  const anyPlan = !!newA || due.length > 0;
-  const kind = !anyPlan ? 'ontrack' : doneCount === 3 ? 'ahead' : doneCount === 0 ? 'start' : 'ontrack';
+  const kind = !items.length ? 'ontrack' : allDone ? 'ahead' : doneN === 0 ? 'start' : 'ontrack';
   const msg = encourageFor(kind, new Date().getDate());
-
-  // one clear thing to do: the first thing still open today
-  let next = null;
-  if (newA && !ck.newDone) {
-    next = { label: 'حفظ جديد', sub: rangeLabel(newA.from, newA.to),
-      go: '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(newA.from.s, newA.from.a) + '&hl=' + newA.from.s + ':' + newA.from.a };
-  } else if (due.length && !ck.reviewDone) {
-    next = { label: 'مراجعة', sub: C.arNum(due.length) + ' آية', go: '#/child/' + c.id + '/review' };
-  } else if (!ck.homeworkDone && newA && newA.homework) {
-    next = { label: 'الواجب', sub: newA.homework, go: null };
-  } else if (!newA && !due.length) {
-    next = { label: 'افتح المصحف', sub: 'مفيش خطة من المعلم النهارده', go: '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(c.pos.s, c.pos.a) };
-  }
-  const chips = [
-    { k: 'حفظ', on: ck.newDone },
-    { k: 'مراجعة', on: ck.reviewDone },
-    { k: 'واجب', on: ck.homeworkDone }
-  ];
+  const first = items.find(i => !i.done);
+  const praiseNow = praise; praise = null;
+  const justNow = justDone; justDone = null;
 
   app.innerHTML = UI.topbar({ title: c.name, actions: ['<button class="icon-btn" data-me title="ملفي">' + UI.icon('user') + '</button>'] }) +
     '<div class="wrap narrow">' +
-    '<div class="hero">' +
-    '<div class="hero-face">' + avatarSvg(c.avatar, c.color, 96) + '</div>' +
+    '<div class="hero compact' + (allDone ? ' complete' : '') + '">' +
+    '<div class="hero-scene"><span class="scene-p">' + sceneSvg(allDone) + '</span><span class="scene-l">' + sceneWideSvg(allDone) + '</span></div>' +
+    '<div class="hero-face" data-face>' + avatarSvg(c.avatar, c.color, 96) + '<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>' +
     '<div class="hero-name">أهلًا ' + UI.esc(c.name) + '</div>' +
     '<div class="hero-msg">' + UI.esc(msg) + '</div>' +
-    (next
-      ? '<button class="cta" data-next>' + UI.icon('play') + '<span>' + UI.esc(next.label) + '</span></button>' +
-        '<div class="cta-sub">' + UI.esc(next.sub) + '</div>'
-      : '<button class="cta done" data-next>' + UI.icon('check') + '<span>خلصت النهارده</span></button>' +
-        '<div class="cta-sub">' + (streak > 1 ? C.arNum(streak) + ' أيام متواصلة' : 'شغل حلو') + '</div>') +
-    '<div class="chips">' + chips.map(x => '<span class="chip ' + (x.on ? 'on' : '') + '">' + (x.on ? UI.icon('check') : '') + x.k + '</span>').join('') + '</div>' +
     '</div>' +
 
-    '<div class="tiles">' +
-    '<button class="tile" data-listen><span class="tile-ic">' + UI.icon('play') + '</span><span>اسمع الآية</span></button>' +
-    '<button class="tile" data-recited><span class="tile-ic">' + UI.icon('check') + '</span><span>' + (recited ? 'سمّعت ✓' : 'سمّعت') + '</span></button>' +
+    '<div class="wird">' +
+    '<div class="wird-head"><b>ورد النهارده</b>' +
+    (items.length ? '<span class="wird-count"><b class="n">' + C.arNum(doneN) + '</b><span class="of">من</span><b class="n">' + C.arNum(items.length) + '</b></span>' : '') + '</div>' +
+    (praiseNow ? '<div class="praise"><b>' + V.text(praiseNow, c.gender) + '</b></div>' : '') +
+    (items.length
+      ? wirdRoad(items, { avatar: c.avatar, color: c.color, justDone: justNow })
+      : '<div class="wempty">مفيش ورد النهارده<br><span>المعلم لسه محددش</span></div>') +
+    (allDone ? '<div class="wcelebrate"><span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span>' +
+      '<span class="medal"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg></span>' +
+      '<b>ما شاء الله</b><span>خلصت ورد النهارده — ربنا يبارك فيك</span></div>' : '') +
     '</div>' +
-    '<div class="tiles three">' +
+
+    '<div class="actions">' +
+    (first ? '<button class="tile big" data-start><span class="tile-ic">' + UI.icon('play') + '</span><span>ابدأ</span></button>' : '') +
+    '<button class="tile big" data-recited><span class="tile-ic">' + UI.icon('check') + '</span><span>سمّعت</span></button>' +
     '<button class="tile small" data-adab><span class="tile-ic">' + UI.icon('pen') + '</span><span>نية وأدب</span></button>' +
     '<button class="tile small" data-hadith><span class="tile-ic">' + UI.icon('list') + '</span><span>حديث النهارده</span></button>' +
     '<button class="tile small" data-tasbeeh><span class="tile-ic">' + UI.icon('star') + '</span><span>سبّح</span></button>' +
-    '</div>' +
-    '<div class="tiles" style="margin-top:12px">' +
     '<button class="tile small" data-deeds><span class="tile-ic">' + UI.icon('heart') + '</span><span>حاجة حلوة</span></button>' +
-    '<button class="tile small" data-mushaf><span class="tile-ic">' + UI.icon('book') + '</span><span>المصحف</span></button>' +
+    '<button class="tile small wide" data-mushaf><span class="tile-ic">' + UI.icon('book') + '</span><span>المصحف</span></button>' +
     '</div>' +
+
     '<p class="hint" style="text-align:center;margin-top:14px">' +
-      ((c.points || 0) > 0 ? 'عندك ' + C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ') +
+      ((streak > 1 ? C.arNum(streak) + ' أيام متواصلة • ' : '') + ((c.points || 0) > 0 ? 'عندك ' + C.arNum(c.points) + ' نقطة' : 'لسه بتبدأ')) +
       (conf && conf.status === 'confirmed' ? ' • المشرف أكّد واجبك' : '') + '</p>' +
     '</div>';
 
-  const goNext = async () => {
-    if (!next) return UI.toast('خلصت كل حاجة النهارده');
-    if (next.go) { location.hash = next.go; return; }
-    const cur = await C.getCheckin(c.id, today);
-    cur.homeworkDone = !cur.homeworkDone;
-    await C.saveCheckin(cur);
-    if (cur.homeworkDone) await C.setConfirm(c.id, today, 'homework', 'pending', '');
-    UI.toast(cur.homeworkDone ? 'تم، هستنى تأكيد المشرف' : 'اتشال');
-    childHome(c);
-  };
-  app.querySelector('[data-next]').addEventListener('click', goNext);
-  app.querySelector('[data-mushaf]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(c.pos.s, c.pos.a); });
-  app.querySelector('[data-listen]').addEventListener('click', () => {
-    location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(target.s, target.a) + '&hl=' + target.s + ':' + target.a + '&play=1';
+  const face = app.querySelector('[data-face]');
+  if (face) face.addEventListener('click', () => {
+    face.classList.remove('cheer'); void face.offsetWidth; face.classList.add('cheer');
   });
-  app.querySelector('[data-hadith]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/hadith'; });
-  app.querySelector('[data-tasbeeh]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds/tasbeeh'; });
+  app.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const rec = await W.toggle(b.dataset.toggle);
+    if (rec && rec.done) {
+      await C.award(c, 'wird', 5, today);
+      const left = (await W.itemsFor(c.id, today)).filter(i => !i.done).length;
+      praise = left === 0 ? 'finished' : 'done';
+      justDone = rec.id;
+      try { if (navigator.vibrate) navigator.vibrate(left === 0 ? [16, 40, 18] : 12); } catch (e) {}
+      V.chime(left === 0 ? 'big' : 'ok');
+      V.speak(praise, c.gender);
+    }
+    childHome(c);
+  }));
+  app.querySelectorAll('[data-open-page]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    location.hash = '#/child/' + c.id + '/mushaf?p=' + Number(b.dataset.openPage);
+  }));
+  const st = app.querySelector('[data-start]');
+  if (st) st.addEventListener('click', () => {
+    const p = first.page || C.pageOfAyah(c.pos.s, c.pos.a);
+    location.hash = '#/child/' + c.id + '/mushaf?p=' + p + (first.page ? '&play=1' : '');
+  });
+  app.querySelector('[data-mushaf]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/mushaf?p=' + C.pageOfAyah(c.pos.s, c.pos.a); });
   app.querySelector('[data-recited]').addEventListener('click', async () => {
     const cur = await C.getCheckin(c.id, today);
-    if (recited) { UI.toast('المعلم شاف إنك سمّعت'); return; }
-    cur.newDone = true;
-    await C.saveCheckin(cur);
+    cur.newDone = true; await C.saveCheckin(cur);
     await C.setConfirm(c.id, today, 'tasmee', 'pending', '');
-    await C.award(c, 'new', C.POINTS.new, today);
     UI.toast('تمام! المعلم هيتأكد منك');
     childHome(c);
   });
   app.querySelector('[data-adab]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/adab'; });
+  app.querySelector('[data-hadith]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/hadith'; });
+  app.querySelector('[data-tasbeeh]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds/tasbeeh'; });
   app.querySelector('[data-deeds]').addEventListener('click', () => { location.hash = '#/child/' + c.id + '/deeds'; });
   app.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => { location.hash = '#/child/' + c.id + '/me'; }));
 }
 
-
-/* One place that turns an assignment into the words on the button.
-   A single ayah reads «البقرة ١», never «البقرة ١ — ٠». */
+const dg = n => '<span class="d">' + C.arNum(n) + '</span>';
 function rangeLabel(from, to) {
   const name = C.surahName(from.s);
   const a1 = Number(from.a) || 1;
   const a2 = to ? Number(to.a) : 0;
-  if (!a2 || a2 <= a1) return name + ' ' + C.arNum(a1);
-  return name + ' ' + C.arNum(a1) + ' — ' + C.arNum(a2);
+  if (!a2 || a2 <= a1) return name + ' ' + dg(a1);
+  return name + ' ' + dg(a1) + ' — ' + dg(a2);
 }
 
 function summariseDue(due) {
