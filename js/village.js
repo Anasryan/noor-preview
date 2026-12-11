@@ -77,11 +77,16 @@ export function villageHtml(rows, mode) {
     // فطول الطفل = 307 × نسبة تغطية البلاطة. كده الطفل بيفضل بنفس نسبة الباب
     // سواء المشهد كله على الشاشة أو بيتسحب، ومش بيصغر لوحده لما الصف يزحم.
     // سقف ١٣٠px: لما القرية تتسحب البلاطة بتتغطى أوسع فبتزوم، والطفل ما يكبرش معاها
-    const fh = Math.round(Math.min(130, Math.max(40, 307 * scale)));
+    // الطفل لازم يبان أصغر من العمارة: طوله ~٥٥% من ارتفاع القبة اللي واقف قدامها.
+    // ارتفاع القبة من نفس الـ svg اللي بيتعرض (١٩٠ من ٥٠٠ في الـ viewBox)، فالنسبة
+    // بتفضل صح مهما كان مقاس المشهد أو السحب.
+    const svgH = canvas * (500 / 800);
+    const domeH = svgH * (190 / 500) * (1 + Math.min(0.22, st.surahs * 0.006));
+    const fh = Math.round(Math.max(22, Math.min(46, domeH * 0.55)));
     const fw = Math.round(fh * FIG_RATIO);
     // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
     // فقاعة الاسم بتتقاس من طول الطفل نفسه (نسبة ثابتة)، عشان ما تبقاش أكبر منه في الصفوف الزحمة
-    const fs = Math.round(Math.min(12, Math.max(9, fh * 0.075)));
+    const fs = Math.round(Math.min(10, Math.max(8, fh * 0.30)));
     const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
     const figX = cx + canvas * 0.26;
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
@@ -89,7 +94,7 @@ export function villageHtml(rows, mode) {
         mosqueSvg(st) +
       '</div>' +
       '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(GROUND - fh - 2) + 'px;width:' + kw + 'px;gap:' + Math.max(1, Math.round(fs * 0.35)) + 'px">' +
-        '<span class="v-name" style="font-size:' + fs + 'px;padding:' + Math.max(0, Math.round(fs * 0.14)) + 'px ' + Math.round(fs * 0.62) + 'px;border-radius:' + Math.round(fs * 1.15) + 'px">' +
+        '<span class="v-name" style="font-size:' + fs + 'px;padding:' + Math.max(0, Math.round(fs * 0.10)) + 'px ' + Math.round(fs * 0.42) + 'px;border-radius:' + Math.round(fs * 1.0) + 'px">' +
           medalInline(badge, fs) + '<i class="v-nm">' + esc(shortName(r.c.name)) + '</i></span>' +
         scoreChip(r, mode, fs, crowded) +
       '</div>' +
@@ -123,9 +128,9 @@ function scoreChip(r, mode, fs, crowded) {
   if (crowded) return '';
   if (mode === 'grades') {
     const n = [r.ck.newDone, r.ck.reviewDone, r.ck.homeworkDone].filter(Boolean).length;
-    return '<span class="v-score" style="font-size:' + (fs - 1) + 'px">' + n + ' من 3</span>';
+    return '<span class="v-score" style="font-size:' + (fs - 1) + 'px;padding:1px 5px">' + n + ' من 3</span>';
   }
-  return '<span class="v-score" style="font-size:' + (fs - 1) + 'px"><b style="font-size:' + fs + 'px">' + r.w.surahs + '</b> ' + (r.w.surahs === 1 ? 'سورة' : 'سور') + '</span>';
+  return '<span class="v-score" style="font-size:' + (fs - 1) + 'px;padding:1px 5px"><b style="font-size:' + fs + 'px">' + r.w.surahs + '</b> ' + (r.w.surahs === 1 ? 'سورة' : 'سور') + '</span>';
 }
 
 // التاج بيتحط بعد الرسم على القبة نفسها: بنقيس الزعرفة في الـ svg ونقعد التاج عليها،
