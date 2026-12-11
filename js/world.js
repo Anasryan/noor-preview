@@ -54,7 +54,7 @@ function windows(s) {
     const x = 230 + Math.round((span / n) * i);
     const on = i < lit;
     return `<g id="window-${i + 1}" class="window${on ? ' lit' : ''}">` +
-      `<rect x="${x}" y="310" width="34" height="52" rx="16" fill="#8AA899"/>` +
+      `<rect x="${x}" y="310" width="34" height="52" rx="16" fill="#6F8574"/>` +
       `<rect x="${x}" y="310" width="34" height="52" rx="16" fill="url(#winGlow)" opacity="${on ? 0.9 : 0}"/>` +
       `</g>`;
   }).join('');
@@ -79,9 +79,12 @@ function lanterns(s) {
   }
   return spots.map((x, i) =>
     `<g id="lantern-${i + 1}" class="lantern" style="animation-delay:${(i * 0.35).toFixed(2)}s">` +
-    `<rect x="${x + 15}" y="360" width="5" height="46" fill="#0F4C4A"/>` +
-    `<rect x="${x}" y="330" width="34" height="34" rx="8" fill="url(#goldA)" stroke="#9A7434" stroke-width="1.2"/>` +
-    `<rect x="${x + 6}" y="336" width="22" height="22" rx="5" fill="#FFE6AE" opacity=".9"/>` +
+    `<circle cx="${x + 17}" cy="${347}" r="26" fill="url(#lampGlow)" opacity=".85"/>` +
+    `<rect x="${x + 15}" y="360" width="4" height="46" rx="2" fill="#5E4526"/>` +
+    `<rect x="${x + 11}" y="352" width="12" height="8" rx="3" fill="url(#goldA)"/>` +
+    `<path d="M ${x + 4} 336 L ${x + 30} 336 L ${x + 26} 356 L ${x + 8} 356 Z" fill="url(#goldA)" stroke="#8A6A3F" stroke-width="1"/>` +
+    `<path d="M ${x + 8} 339 L ${x + 26} 339 L ${x + 23} 353 L ${x + 11} 353 Z" fill="#FFDFA0" opacity=".92"/>` +
+    `<rect x="${x + 2}" y="331" width="30" height="6" rx="3" fill="url(#goldA)"/>` +
     `</g>`
   ).join('');
 }
@@ -90,28 +93,48 @@ export function mosqueSvg(s) {
   const domeLift = Math.min(26, s.juz * 6);
   const domeScale = 1 + Math.min(0.22, s.surahs * 0.006);
   const minaretH = 250 + Math.min(90, s.juz * 26);
+  const mTop = 400 - minaretH;
   return `<svg class="mosque" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <defs>
-    ${stoneGrad('stoneA')}${stoneGrad('stoneB')}
-    <linearGradient id="domeA" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0" stop-color="#1A6B5E"/><stop offset="0.5" stop-color="#0F4C4A"/><stop offset="1" stop-color="#0A3634"/>
+    <!-- stone sampled from the plate: lit face, mid, warm shadow -->
+    <linearGradient id="stoneA" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#E8CFA6"/><stop offset="0.45" stop-color="#C9A472"/>
+      <stop offset="1" stop-color="#8A6A3F"/>
     </linearGradient>
-    <linearGradient id="goldA" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F0D9A8"/><stop offset="1" stop-color="#C79A52"/>
+    <linearGradient id="stoneB" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#DCBF93"/><stop offset="0.5" stop-color="#BC9666"/><stop offset="1" stop-color="#7E5F38"/>
     </linearGradient>
+    <linearGradient id="domeA" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#2A7F6E"/><stop offset="0.45" stop-color="#14564E"/><stop offset="1" stop-color="#082E2B"/>
+    </linearGradient>
+    <linearGradient id="goldA" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#FFE9B8"/><stop offset="0.5" stop-color="#E3BE79"/><stop offset="1" stop-color="#A87C3C"/>
+    </linearGradient>
+    <!-- warm sunset rim on the right edge of every part -->
+    <linearGradient id="rimR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFE3A8" stop-opacity="0"/><stop offset="1" stop-color="#FFE3A8" stop-opacity=".55"/>
+    </linearGradient>
+    <!-- ground contact darkening -->
+    <linearGradient id="aoBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A1C0C" stop-opacity="0"/><stop offset="1" stop-color="#2A1C0C" stop-opacity=".55"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFD98F" stop-opacity=".75"/><stop offset="1" stop-color="#FFD98F" stop-opacity="0"/></radialGradient>
     <radialGradient id="winGlow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#FFD98F" stop-opacity=".95"/><stop offset="1" stop-color="#FFD98F" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="khatmLight" cx="0.5" cy="1" r="0.8">
-      <stop offset="0" stop-color="#FFD98F" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98F" stop-opacity="0"/>
+    <radialGradient id="khatmLight" cx="0.5" cy="1" r="0.85">
+      <stop offset="0" stop-color="#FFD98F" stop-opacity=".6"/><stop offset="1" stop-color="#FFD98F" stop-opacity="0"/>
     </radialGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="6"/>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".16"/></feComponentTransfer>
     </filter>
   </defs>
 
   <g id="sky">
-    <g id="clouds" fill="#FFFFFF" opacity=".55">
+    <g id="clouds" fill="#FFF6E2" opacity=".14" filter="url(#soft)">
       <ellipse cx="150" cy="80" rx="70" ry="18"/><ellipse cx="350" cy="60" rx="55" ry="14"/><ellipse cx="600" cy="96" rx="48" ry="13"/>
     </g>
   </g>
@@ -121,37 +144,51 @@ export function mosqueSvg(s) {
     <rect id="ground-path" x="300" y="400" width="200" height="100" fill="#C9B78F"/>
   </g>
 
-  <ellipse cx="400" cy="404" rx="250" ry="16" fill="#3B2C18" opacity=".22" filter="url(#soft)"/>
+  <!-- contact shadow the building stands in -->
+  <ellipse cx="400" cy="402" rx="248" ry="18" fill="#3A2410" opacity=".38" filter="url(#soft)"/>
 
   <g id="mosque-body">
-    <rect id="wall-main" x="200" y="280" width="400" height="120" rx="4" fill="url(#stoneA)" stroke="#0F4C4A" stroke-opacity=".35" stroke-width="2"/>
-    <rect x="200" y="280" width="400" height="10" fill="#0F4C4A" opacity=".18"/>
+    <rect id="wall-main" x="200" y="280" width="400" height="120" rx="3" fill="url(#stoneA)"/>
+    <rect x="200" y="280" width="400" height="120" rx="3" fill="url(#rimR)"/>
+    <rect x="200" y="280" width="400" height="120" rx="3" fill="url(#aoBase)"/>
+    <rect x="200" y="280" width="400" height="120" rx="3" filter="url(#grain)" opacity=".5" style="mix-blend-mode:overlay"/>
+    <rect x="196" y="272" width="408" height="12" rx="4" fill="url(#stoneB)"/>
     <g id="gate">
-      <rect x="350" y="320" width="100" height="80" rx="46" fill="url(#domeA)"/>
-      <rect x="360" y="330" width="80" height="70" rx="38" fill="#0A3634" opacity=".55"/>
-      <circle cx="400" cy="344" r="7" fill="url(#goldA)"/>
+      <rect x="350" y="318" width="100" height="82" rx="48" fill="url(#domeA)"/>
+      <rect x="361" y="329" width="78" height="71" rx="38" fill="#072725" opacity=".6"/>
+      <rect x="396" y="318" width="8" height="82" fill="url(#rimR)" opacity=".5"/>
+      <circle cx="400" cy="343" r="7" fill="url(#goldA)"/>
     </g>
     ${windows(s)}
     <g id="foundation">${stones(s)}</g>
   </g>
 
   <g id="dome" transform="translate(400 ${domeLift}) scale(${domeScale.toFixed(3)}) translate(-400 0)">
-    <path d="M 246 282 Q 400 78 554 282 Z" fill="url(#domeA)"/>
-    <path d="M 262 282 Q 400 108 538 282 Z" fill="#1A6B5E" opacity=".35"/>
-    <rect x="242" y="276" width="316" height="10" rx="4" fill="#0F4C4A" opacity=".8"/>
+    <path d="M 244 282 Q 400 74 556 282 Z" fill="url(#domeA)"/>
+    <path d="M 268 282 Q 400 112 532 282 Z" fill="#2A7F6E" opacity=".22"/>
+    <path d="M 470 282 Q 520 160 556 282 Z" fill="url(#rimR)" opacity=".5"/>
+    <path d="M 244 282 Q 400 74 556 282" fill="none" stroke="#FFE3A8" stroke-opacity=".35" stroke-width="2"/>
+    <rect x="238" y="276" width="324" height="11" rx="5" fill="url(#stoneB)"/>
     <rect x="397" y="58" width="5" height="26" rx="2" fill="url(#goldA)"/>
     <circle id="dome-crescent" cx="400" cy="52" r="11" fill="url(#goldA)"/>
   </g>
 
   <g id="minaret-right">
-    <rect x="580" y="${400 - minaretH}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)" stroke="#0F4C4A" stroke-opacity=".35" stroke-width="2"/>
-    <path d="M 575 ${400 - minaretH} L 596 ${400 - minaretH - 40} L 617 ${400 - minaretH} Z" fill="url(#domeA)"/>
-    <circle cx="596" cy="${400 - minaretH - 46}" r="5" fill="url(#goldA)"/>
+    <rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
+    <rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#rimR)"/>
+    <rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" filter="url(#grain)" opacity=".45" style="mix-blend-mode:overlay"/>
+    <rect x="574" y="${mTop + 40}" width="44" height="8" rx="3" fill="url(#stoneA)"/>
+    <path d="M 575 ${mTop} L 596 ${mTop - 42} L 617 ${mTop} Z" fill="url(#domeA)"/>
+    <path d="M 596 ${mTop - 42} L 617 ${mTop} L 604 ${mTop} Z" fill="url(#rimR)" opacity=".45"/>
+    <circle cx="596" cy="${mTop - 48}" r="5" fill="url(#goldA)"/>
   </g>
   <g id="minaret-left">
-    <rect x="188" y="${400 - minaretH}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)" stroke="#0F4C4A" stroke-opacity=".35" stroke-width="2"/>
-    <path d="M 183 ${400 - minaretH} L 204 ${400 - minaretH - 40} L 225 ${400 - minaretH} Z" fill="url(#domeA)"/>
-    <circle cx="204" cy="${400 - minaretH - 46}" r="5" fill="url(#goldA)"/>
+    <rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
+    <rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#rimR)" opacity=".7"/>
+    <rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" filter="url(#grain)" opacity=".45" style="mix-blend-mode:overlay"/>
+    <rect x="182" y="${mTop + 40}" width="44" height="8" rx="3" fill="url(#stoneA)"/>
+    <path d="M 183 ${mTop} L 204 ${mTop - 42} L 225 ${mTop} Z" fill="url(#domeA)"/>
+    <circle cx="204" cy="${mTop - 48}" r="5" fill="url(#goldA)"/>
   </g>
 
   ${lanterns(s)}
