@@ -1,4 +1,4 @@
-const CACHE = 'noor-app-v32';
+const CACHE = 'noor-app-v30';
 const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
@@ -13,6 +13,7 @@ const SHELL = [
   "./js/mushaf.js",
   "./js/ui.js",
   "./data/quran.json",
+  "./data/tafsir.json",
   "./data/similar.json",
   "./data/niyyat-adab.json",
   "./data/nawawi.json",
@@ -29,10 +30,7 @@ const SHELL = [
   "./js/wird.js",
   "./js/scene.js",
   "./js/voice.js",
-  "./js/deeds.js",
-  "./js/world.js",
-  "./js/village.js",
-  "./js/figure.js"
+  "./js/deeds.js"
 ];
 
 self.addEventListener('install', e => {

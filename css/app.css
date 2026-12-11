@@ -40,6 +40,8 @@
   --shadow-card:0 6px 22px -10px rgba(18,46,39,.20),0 1px 2px rgba(18,46,39,.05);
   --shadow-lg:0 20px 44px rgba(14,40,33,.16);
   --r:22px; --r-sm:14px;
+  /* scale taken from the measured comparison: card 18, element 12, pill 999 */
+  --r-card:18px; --r-el:12px; --r-pill:999px;
   --ic-stroke:1.7;
 
   /* ===== motion — one vocabulary, transform and opacity only ===== */
@@ -83,7 +85,7 @@ a{color:var(--green);text-decoration:none}
 
 /* ---------- top bar ---------- */
 .topbar{
-  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:61px;
   background:var(--emerald-900);color:var(--ivory-50);
   border-radius:0 0 24px 24px;
   box-shadow:0 10px 22px rgba(10,47,41,.16);
@@ -111,17 +113,17 @@ body.dark .topbar{background:var(--emerald-950)}
 .topbar .brand .logo{width:38px;height:38px;flex:0 0 38px}
 .topbar .spacer{flex:1}
 .icon-btn{
-  width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+  width:42px;height:42px;border-radius:var(--r-el);border:1px solid var(--line);background:var(--card);
   display:grid;place-items:center;color:var(--ink);box-shadow:var(--shadow);transition:transform .12s;
 }
 .icon-btn:active{transform:scale(.94)}
 .icon-btn svg{width:20px;height:20px}
 
-.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 18px 90px;flex:1}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 16px 96px;flex:1}
 .narrow{max-width:640px}
 
 /* ---------- cards ---------- */
-.card{background:linear-gradient(180deg,var(--card) 0%,var(--card2,var(--bg2)) 100%);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow-card);transition:transform var(--t-lift) var(--ease),box-shadow var(--t-lift) var(--ease)}
+.card{background:linear-gradient(180deg,var(--card) 0%,var(--card2,var(--bg2)) 100%);border:1px solid var(--line);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow-card);transition:transform var(--t-lift) var(--ease),box-shadow var(--t-lift) var(--ease)}
 .card:active{transform:translateY(-5px)}
 .card + .card{margin-top:12px}
 .card h2{font-size:16.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;margin-bottom:4px}
@@ -178,7 +180,7 @@ body.dark .topbar{background:var(--emerald-950)}
 /* ---------- today plan ---------- */
 .plan{display:grid;gap:12px}
 .plan-item{
-  display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--card);
+  display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r-card);background:var(--card);
   border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;user-select:none;
 }
 .plan-item .tick{
@@ -247,12 +249,12 @@ body.dark .page-text{color:var(--ink)}
 .ayah-preview{font-family:'Amiri Quran',serif;font-size:23px;line-height:2;background:var(--bg2);border-radius:16px;padding:14px;margin-bottom:12px}
 .tafsir-text{font-size:16px;line-height:1.9}
 .sim-list{display:grid;gap:8px}
-.sim-item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);cursor:pointer}
+.sim-item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-el);background:var(--bg2);cursor:pointer}
 .sim-item .ref{font-weight:800;color:var(--green);white-space:nowrap}
 .sim-item .txt{font-family:'Amiri Quran',serif;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- tabs ---------- */
-.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--bg2);padding:5px;border-radius:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--bg2);padding:5px;border-radius:var(--r-el)}
 .tab{padding:9px 14px;border-radius:12px;border:none;background:transparent;font-weight:800;color:var(--muted);white-space:nowrap;flex:1 1 auto;min-width:0;text-align:center}
 .tab.active{background:var(--card);color:var(--green-dark);box-shadow:var(--shadow)}
 
@@ -261,7 +263,7 @@ body.dark .page-text{color:var(--ink)}
 .field > span{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
 input.input,textarea.input,select.input{text-align:right}
 .input,select,textarea{
-  width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);
+  width:100%;padding:12px 14px;border-radius:var(--r-el);border:1.5px solid var(--line);
   background:var(--card);color:var(--ink);font-family:inherit;font-size:16px;
 }
 .input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
@@ -306,7 +308,7 @@ tr:last-child td{border-bottom:none}
 .empty{text-align:center;padding:40px 20px;color:var(--muted)}
 .empty .big{font-size:48px;margin-bottom:10px}
 .stat{display:flex;gap:8px;flex-wrap:wrap}
-.stat .box{flex:1;min-width:100px;background:var(--bg2);border-radius:18px;padding:14px;text-align:center}
+.stat .box{flex:1;min-width:100px;background:var(--bg2);border-radius:var(--r-card);padding:14px;text-align:center}
 .stat .num{font-size:26px;font-weight:900;color:var(--green-dark)}
 .stat .lbl{font-size:13px;color:var(--muted)}
 .bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:10px 4px}
@@ -320,7 +322,7 @@ tr:last-child td{border-bottom:none}
 .toolbar-note{color:var(--muted);font-size:13px}
 
 @media (max-width:560px){
-  .wrap{padding:0 12px 90px}
+  .wrap{padding:0 16px 96px}
   .page-frame{padding:14px 14px 8px}
   .page-text{font-size:20px;line-height:2.1}
   th,td{padding:9px 8px;font-size:13.5px}
@@ -350,6 +352,7 @@ tr:last-child td{border-bottom:none}
   .scrub{height:28px}
 }
 
+@media (prefers-reduced-motion:reduce){.card,.vrow,.stat .box,.hero{animation:none}}
 @media print{.topbar,.mushaf-toolbar,.page-nav,.btn{display:none !important}}
 
 /* Landscape: the page reads downward and scrolls; no shrinking to unreadable type */
@@ -542,6 +545,9 @@ button:active,.tile:active,.badge:active,.wgo:active,.tab:active,.icon-btn:activ
 .tile:active .tile-ic{transform:scale(.9)}
 .tile-ic{transition:transform .12s var(--snap)}
 @keyframes routeIn{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+/* card entry: the one motion borrowed from the other build, 0.4s on the same curve */
+@keyframes cardIn{0%{opacity:0;transform:translateY(10px) scale(.992)}100%{opacity:1;transform:none}}
+.card,.vrow,.stat .box,.hero{animation:cardIn .4s cubic-bezier(.4,0,.2,1) both}
 .wrap{animation:routeIn .18s var(--snap) 1}
 @keyframes countPop{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
 .wird-count{animation:countPop .34s var(--spring) 1}
@@ -902,15 +908,16 @@ body.dark .sw{border-color:var(--card2)}
 
 /* ===== child bottom navigation ===== */
 .childnav{position:fixed;inset-inline:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);
-  gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);
+  gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,253,248,.88);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
   border-top:1px solid var(--line);box-shadow:0 -8px 24px -14px rgba(18,46,39,.28)}
 .childnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  min-height:54px;border-radius:14px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:800}
+  min-height:51px;border-radius:var(--r-el);text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:800}
 .childnav a svg{width:22px;height:22px}
 .childnav a.on{color:#7A5A14;background:rgba(216,166,74,.16)}
 body.dark .childnav{background:var(--card);border-top-color:var(--line)}
 body.dark .childnav a.on{color:#EFD9A8;background:rgba(216,166,74,.20)}
-body.has-cnav{padding-bottom:84px}
+body.has-cnav{padding-bottom:96px}
 
 /* ===== dark: the hero is a designed surface, not a white one ===== */
 body.dark .hero{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);border-color:var(--line);
@@ -922,6 +929,7 @@ body.dark .hero-name{color:var(--ink)}
 .v-head{display:flex;align-items:baseline;gap:10px;padding:0 16px 8px}
 .v-head h2{font-size:22px;font-weight:900;margin:0}
 .v-cap{color:var(--muted);font-size:13px}
+.t11{font-size:11px;line-height:1.55}.t13{font-size:13px;line-height:1.5}
 .v-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .v-scroll.fit{overflow:hidden}
 .v-scroll::-webkit-scrollbar{display:none}
@@ -951,7 +959,7 @@ body.dark .hero-name{color:var(--ink)}
 .vrow-av{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--ivory-50);flex:none}
 .vrow-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .vrow-t b{font-size:16px;font-weight:900;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
-.vrow-t span{font-size:12px;color:var(--muted)}
+.vrow-t span{font-size:11px;color:var(--muted)}
 .v-rank{width:22px;height:22px;border-radius:999px;background:var(--gold-soft);color:#7A5A1C;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
 .vrow-go{color:var(--muted);font-size:20px;flex:none}
 body.dark .v-hint{background:rgba(0,0,0,.45)}
