@@ -1,0 +1,126 @@
+// The child's place: a dusk courtyard drawn as inline SVG. No images, no fonts, ~2KB.
+// Everything that moves is triggered by state, never by a timer.
+export function sceneSvg(complete) {
+  const stars = [[40, 26], [86, 16], [128, 34], [214, 18], [268, 30], [318, 20], [160, 12]];
+  return `<svg class="scene" viewBox="0 0 360 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFEFC8"/><stop offset="0.62" stop-color="#FFE2AE"/><stop offset="1" stop-color="#FBD79B"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A9C80"/><stop offset="1" stop-color="#0C6B58"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E7D3A8"/><stop offset="1" stop-color="#FFFCF3"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD98A" stop-opacity="0.95"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="190" fill="url(#sky)"/>
+  ${stars.map(([x, y], i) => `<circle class="star s${i}" cx="${x}" cy="${y}" r="1.7" fill="#FFF6DA"/>`).join('')}
+  <circle cx="300" cy="46" r="34" fill="url(#glow)" opacity=".7"/>
+  <circle cx="300" cy="46" r="13" fill="#FFF0BF"/>
+  <path d="M0 120c40-16 74-8 108 2 34 10 66 6 96-4 30-10 64-12 96 2 20 9 42 10 60 6v64H0z" fill="#D8EBDD"/>
+  <path d="M0 140c46-14 84-6 120 4 36 10 70 4 104-6 30-9 70-8 96 6 14 8 26 10 40 8v38H0z" fill="#BFE1CC"/>
+  <g opacity=".95" transform="translate(220 112) scale(1.32) translate(-220 -112)">
+    <rect x="196" y="86" width="46" height="46" rx="4" fill="url(#dome)"/>
+    <path d="M196 88c0-14 10-24 23-24s23 10 23 24z" fill="url(#dome)"/>
+    <circle cx="219" cy="60" r="3.4" fill="#F7C948"/>
+    <rect x="244" y="70" width="9" height="62" rx="3" fill="#12836B"/>
+    <path d="M248.5 62l4 8h-8z" fill="#12836B"/>
+    <rect x="186" y="112" width="10" height="20" rx="2" fill="#0C6B58"/>
+    <path d="M219 96a9 9 0 0 1 9 9v11h-18v-11a9 9 0 0 1 9-9z" fill="#FFEFC8" opacity=".85"/>
+  </g>
+  <g fill="#2E8B6F">
+    <rect x="52" y="118" width="5" height="34" rx="2.5"/>
+    <path d="M54 118c-12-4-18-12-18-22 12 2 18 10 18 22zM55 118c12-6 17-14 16-24-11 4-16 12-16 24z"/>
+    <rect x="96" y="126" width="4" height="26" rx="2"/>
+    <path d="M98 126c-9-3-13-9-13-17 9 2 13 8 13 17zM99 126c9-4 12-10 11-18-8 3-11 9-11 18z"/>
+  </g>
+  <path d="M0 168h360v22H0z" fill="url(#ground)"/>
+  <g class="lanterns">
+    <g class="lantern l1" transform="translate(148 104)">
+      <line x1="0" y1="-18" x2="0" y2="0" stroke="#C98F1E" stroke-width="1.6"/>
+      <circle cx="0" cy="14" r="18" fill="url(#glow)"/>
+      <path d="M-9 0h18l2 5H-11z" fill="#C98F1E"/>
+      <path d="M-11 5h22l-2 22H-9z" fill="#F7C948"/>
+      <path d="M-11 5h22" stroke="#E0A020" stroke-width="1.4"/>
+      <path d="M-9 27h18l-2 5H-7z" fill="#C98F1E"/>
+      <rect x="-2" y="33" width="4" height="6" rx="2" fill="#C98F1E"/>
+      <path d="M-6 9h12v14H-6z" fill="#FFF0BF" opacity=".55"/>
+    </g>
+    <g class="lantern l2" transform="translate(306 116) scale(.86)">
+      <line x1="0" y1="-16" x2="0" y2="0" stroke="#C98F1E" stroke-width="1.6"/>
+      <circle cx="0" cy="14" r="16" fill="url(#glow)"/>
+      <path d="M-9 0h18l2 5H-11z" fill="#C98F1E"/>
+      <path d="M-11 5h22l-2 22H-9z" fill="#F7C948"/>
+      <path d="M-11 5h22" stroke="#E0A020" stroke-width="1.4"/>
+      <path d="M-9 27h18l-2 5H-7z" fill="#C98F1E"/>
+      <rect x="-2" y="33" width="4" height="6" rx="2" fill="#C98F1E"/>
+    </g>
+    <g class="lantern l3" transform="translate(44 112) scale(.78)">
+      <line x1="0" y1="-16" x2="0" y2="0" stroke="#C98F1E" stroke-width="1.6"/>
+      <circle cx="0" cy="14" r="16" fill="url(#glow)"/>
+      <path d="M-9 0h18l2 5H-11z" fill="#C98F1E"/>
+      <path d="M-11 5h22l-2 22H-9z" fill="#F7C948"/>
+      <path d="M-9 27h18l-2 5H-7z" fill="#C98F1E"/>
+    </g>
+  </g>
+    <g class="lantern l2"><circle cx="300" cy="132" r="11" fill="url(#glow)"/><rect x="296.5" y="126" width="7" height="10" rx="2" fill="#F7C948"/><rect x="298.5" y="121" width="3" height="5" fill="#C98F1E"/></g>
+    <g class="lantern l3"><circle cx="34" cy="132" r="10" fill="url(#glow)"/><rect x="31" y="126" width="6" height="9" rx="2" fill="#F7C948"/></g>
+  </g>
+  ${complete ? '<g class="fireworks"><circle class="fw f1" cx="70" cy="60" r="2" fill="#F09A5B"/><circle class="fw f2" cx="250" cy="40" r="2" fill="#4FA8D8"/><circle class="fw f3" cx="180" cy="52" r="2" fill="#F7C948"/></g>' : ''}
+</svg>`;
+}
+
+// The same courtyard composed for a short wide band (landscape hero).
+export function sceneWideSvg(complete) {
+  const stars = [[70, 30], [150, 18], [250, 34], [330, 16], [470, 26], [560, 14], [650, 30], [700, 20]];
+  return `<svg class="scene" viewBox="0 0 720 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFEFC8"/><stop offset="0.6" stop-color="#FFE2AE"/><stop offset="1" stop-color="#FBD79B"/>
+    </linearGradient>
+    <radialGradient id="glow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFD98A" stop-opacity="0.95"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="200" fill="url(#sky2)"/>
+  ${stars.map(([x, y], i) => `<circle class="star s${i}" cx="${x}" cy="${y}" r="1.8" fill="#FFF6DA"/>`).join('')}
+  <circle cx="596" cy="46" r="36" fill="url(#glow2)" opacity=".7"/>
+  <circle cx="596" cy="46" r="14" fill="#FFF0BF"/>
+  <path d="M0 128c56-14 104-6 152 4 48 10 96 4 144-6 48-10 104-8 152 6 56 16 120 12 176 0v68H0z" fill="#CDE7D5"/>
+  <path d="M0 150c64-12 120-4 176 6 56 10 116 4 172-6 56-10 116-6 168 8 72 20 136 14 204 4v38H0z" fill="#BFE1CC"/>
+  <g opacity=".97" transform="translate(150 62) scale(1.02) translate(-150 -96)">
+    <rect x="126" y="86" width="46" height="46" rx="4" fill="#0F7460"/>
+    <path d="M126 88c0-14 10-24 23-24s23 10 23 24z" fill="#1A9C80"/>
+    <circle cx="149" cy="60" r="3.4" fill="#F7C948"/>
+    <rect x="174" y="70" width="9" height="62" rx="3" fill="#12836B"/>
+    <path d="M178.5 62l4 8h-8z" fill="#12836B"/>
+    <path d="M149 96a9 9 0 0 1 9 9v11h-18v-11a9 9 0 0 1 9-9z" fill="#FFEFC8" opacity=".85"/>
+  </g>
+  <g fill="#2E8B6F">
+    <rect x="318" y="128" width="5" height="30" rx="2.5"/>
+    <path d="M320 128c-11-4-16-11-16-20 11 2 16 9 16 20zM321 128c11-6 15-13 14-22-10 4-14 11-14 22z"/>
+    <rect x="352" y="136" width="4" height="22" rx="2"/>
+    <path d="M354 136c-8-3-12-8-12-15 8 2 12 7 12 15zM355 136c8-4 11-9 10-16-7 3-10 8-10 16z"/>
+  </g>
+  <g class="lanterns">
+    <g class="lantern l1" transform="translate(430 96) scale(.8)">
+      <line x1="0" y1="-16" x2="0" y2="0" stroke="#C98F1E" stroke-width="1.6"/>
+      <circle cx="0" cy="14" r="16" fill="url(#glow2)"/>
+      <path d="M-9 0h18l2 5H-11z" fill="#C98F1E"/><path d="M-11 5h22l-2 22H-9z" fill="#F7C948"/>
+      <path d="M-9 27h18l-2 5H-7z" fill="#C98F1E"/><rect x="-2" y="33" width="4" height="6" rx="2" fill="#C98F1E"/>
+    </g>
+    <g class="lantern l2" transform="translate(500 108) scale(.68)">
+      <line x1="0" y1="-16" x2="0" y2="0" stroke="#C98F1E" stroke-width="1.6"/>
+      <circle cx="0" cy="14" r="16" fill="url(#glow2)"/>
+      <path d="M-9 0h18l2 5H-11z" fill="#C98F1E"/><path d="M-11 5h22l-2 22H-9z" fill="#F7C948"/>
+      <path d="M-9 27h18l-2 5H-7z" fill="#C98F1E"/>
+    </g>
+  </g>
+  <path d="M0 178h720v22H0z" fill="#EBD9B4" opacity=".5"/>
+  ${complete ? '<g class="fireworks"><circle class="fw f1" cx="240" cy="56" r="2" fill="#F09A5B"/><circle class="fw f2" cx="480" cy="40" r="2" fill="#4FA8D8"/><circle class="fw f3" cx="620" cy="70" r="2" fill="#F7C948"/></g>' : ''}
+</svg>`;
+}
