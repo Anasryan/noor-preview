@@ -72,12 +72,11 @@ function ground(cfg, H, last, gid) {
 }
 
 function road(cfg, links) {
-  const edge = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-300)" stroke-width="24" stroke-linecap="round"/>`).join('');
-  const bed = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--ivory-100)" stroke-width="19" stroke-linecap="round"/>`).join('');
-  const dash = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-600)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 13"/>`).join('');
-  const doneBed = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" style="stroke:var(--sage-200)" stroke-width="19" stroke-linecap="round"/>`).join('');
-  const doneDash = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" style="stroke:var(--emerald-700)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 13"/>`).join('');
-  return edge + bed + dash + doneBed + doneDash;
+  const edge = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-600)" stroke-width="26" stroke-linecap="round"/>`).join('');
+  const bed = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-500)" stroke-width="20" stroke-linecap="round"/>`).join('');
+  const dash = links.map(l => `<path d="${l.d}" fill="none" style="stroke:var(--gold-300)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 16"/>`).join('');
+  const doneBed = links.filter(l => l.on).map(l => `<path d="${l.d}" fill="none" style="stroke:var(--emerald-700)" stroke-width="20" stroke-linecap="round"/>`).join('');
+  return edge + bed + dash + doneBed;
 }
 
 function draw(items, { avatar, color, justDone } = {}, cfg) {
@@ -109,7 +108,7 @@ function draw(items, { avatar, color, justDone } = {}, cfg) {
       mark + '<span class="num">' + (it.page ? arNum(it.page) : k.short) + '</span>' + (it.done ? tick : '') + '</button>';
     const face = state === 'cur' && avatar ? `<span class="face">${avatarSvg(avatar, color, 56)}</span>` : '';
     const go = it.page
-      ? `<button class="wgo" data-open-page="${it.page}" aria-label="افتح صفحة ${arNum(it.page)}">افتح</button>`
+      ? `<button class="wgo" data-open-page="${it.page}" aria-label="افتح صفحة ${arNum(it.page)}">صفحة ${arNum(it.page)}</button>`
       : '';
     const tag = it.carriedFrom
       ? '<span class="tag"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h11l-2 4 2 4H6"/></svg>' +

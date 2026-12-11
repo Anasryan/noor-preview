@@ -11,7 +11,11 @@ export const KINDS = {
 
 export async function itemsFor(childId, date) {
   const rows = (await db.all('wird')).filter(w => w.childId === childId && w.date === date);
-  return rows.sort((a, b) => (a.order || 0) - (b.order || 0));
+  // الطريق بيمشي بالصفحات: المراجعة الأول وبعدها الحفظ، واللي مالوش صفحة في الآخر
+  return rows.sort((a, b) => {
+    const pa = a.page == null ? 1e6 : a.page, pb = b.page == null ? 1e6 : b.page;
+    return pa - pb || (a.order || 0) - (b.order || 0);
+  });
 }
 
 export async function allItems(childId) {

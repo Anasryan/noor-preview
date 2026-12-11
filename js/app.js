@@ -243,7 +243,7 @@ async function childHome(c) {
     '</div>' +
 
     '<div class="wird">' +
-    '<div class="wird-head"><b>ورد النهارده</b>' +
+    '<div class="wird-head"><span class="wird-title"><b>ورد النهارده</b><span class="wird-sub">الأرقام صفحات المصحف</span></span>' +
     (items.length ? '<span class="wird-count"><b class="n">' + C.arNum(doneN) + '</b><span class="of">من</span><b class="n">' + C.arNum(items.length) + '</b></span>' : '') + '</div>' +
     (praiseNow ? '<div class="praise"><b>' + V.text(praiseNow, c.gender) + '</b></div>' : '') +
     (items.length
