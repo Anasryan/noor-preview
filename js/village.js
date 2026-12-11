@@ -64,10 +64,13 @@ export function villageHtml(rows, mode) {
     const badge = !has ? '' : r.place === 1 ? 'crown' : r.place === 2 ? 'silver' : r.place === 3 ? 'bronze' : '';
     const lead = badge === 'crown';
     const num = Math.round(Math.min(30, Math.max(20, canvas * 0.15)));
-    const fw = Math.round(Math.min(74, Math.max(14, canvas * 0.19)));
+    // طول الطفل = طول باب المسجد المرسوم في البلاطة (~116px على 360px عرض)،
+    // مش نسبة عشوائية من عرض اللوحة: الباب قده، فالنسبة تفضل صح في أي مقاس.
+    const fw = Math.round(Math.min(74, Math.max(12, canvas * 0.143)));
     const fh = Math.round(fw * 2.3);
+    // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
+    const fs = Math.round(Math.min(12, Math.max(9, fh * 0.078)));
     const kw = Math.round(Math.min(120, Math.max(46, step - 3)));
-    const fs = Math.round(Math.min(12, Math.max(9, kw * 0.15)));
     const figX = cx + canvas * 0.26;
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
