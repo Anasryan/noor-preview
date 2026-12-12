@@ -232,7 +232,8 @@ async function dashboard() {
   if (backToVillage) sessionStorage.removeItem('noor-back-village');
   VIL.focusChild(app, sessionStorage.getItem('noor-last-child'), backToVillage);
   VIL.bindZoom(app);
-  app.querySelectorAll('[data-id]').forEach(el => {
+  // المسجد نفسه مش هدف لمس: عرضه ٤٠٠px فبيغطي جيرانه. الهدف هو الطفل وفقاعته.
+  app.querySelectorAll('.v-hit[data-id], .v-kid[data-id], .v-figwrap[data-id], .vlist [data-id]').forEach(el => {
     el.addEventListener('click', () => {
       try { sessionStorage.setItem('noor-last-child', el.dataset.id); sessionStorage.setItem('noor-back-village', '1'); } catch (e) {}
       location.hash = '#/child/' + el.dataset.id;

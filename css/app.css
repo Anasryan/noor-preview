@@ -19,7 +19,7 @@
   --ivory-200:#EDE5D3;
   --ink-900:#243430;
   --ink-700:#41544E;
-  --ink-500:#75847D;
+  --ink-500:#65746D;      /* 4.67:1 على الخلفية — كان 3.73 ومقبولش */
   --clay-600:#B06A55;
   --clay-100:#F7E7E1;
   --slate-500:#7C9FB2;
@@ -997,6 +997,7 @@ body.dark .v-hint{background:rgba(0,0,0,.45)}
 .v-figwrap{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:3;
   filter:drop-shadow(0 4px 6px rgba(40,25,8,.35))}
 /* ظل خفيف تحت رجلين الطفل عشان يبان واقف في المقدمة على البلاطة */
+.v-hit{position:absolute;transform:translateX(-50%);z-index:5;background:transparent;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .v-figwrap::before{content:'';position:absolute;left:50%;bottom:-2px;width:150%;height:11%;transform:translateX(-50%);
   border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(38,24,8,.34),rgba(38,24,8,0) 72%);pointer-events:none}
 /* الطفل حاد ومشبع، والخلفية وراه أهدى شوية فيبان قدامها */

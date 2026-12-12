@@ -105,9 +105,17 @@ function lanterns(s) {
   ).join('');
 }
 
-export function mosqueSvg(s) {
+// مستوى الترتيب بيبان في العمارة نفسها: قبة أصغر من غير مأذنة (٣)،
+// قبة متوسطة بمأذنة واحدة (٢)، قبة أكبر بمأذنتين (١). كل مستوى مسجد كامل،
+// مفيش مسجد ناقص ولا مكسور — الفرق في الكِبر والزينة بس.
+export const LEVEL_DOME = { 1: 0.85, 2: 1.0, 3: 1.15 };
+export const LEVEL_MINARETS = { 1: 0, 2: 1, 3: 2 };
+
+export function mosqueSvg(s, level) {
+  const lvl = level === 3 ? 3 : level === 2 ? 2 : 1;
   const domeLift = Math.min(26, s.juz * 6);
-  const domeScale = 1 + Math.min(0.22, s.surahs * 0.006);
+  const domeScale = (1 + Math.min(0.22, s.surahs * 0.006)) * LEVEL_DOME[lvl];
+  const minarets = LEVEL_MINARETS[lvl];
   const minaretH = 336 + Math.min(62, s.juz * 7);
   const mTop = 402 - minaretH;
   const mW = +(minaretH * 0.1167).toFixed(1);
@@ -180,7 +188,7 @@ export function mosqueSvg(s) {
     <g id="foundation">${stones(s)}</g>
   </g>
 
-  <g id="dome" transform="translate(400 ${domeLift}) scale(${domeScale.toFixed(3)}) translate(-400 0)">
+  <g id="dome" transform="translate(0 ${-domeLift}) translate(400 229) scale(${domeScale.toFixed(3)}) translate(-400 -229)">
     ${WORLD_PARTS.dome
       ? `<image href="${WORLD_PARTS.dome}" x="309" y="39" width="182" height="190" preserveAspectRatio="xMidYMax meet"/>` +
         '<g id="dome-crescent"></g>'
@@ -189,18 +197,18 @@ export function mosqueSvg(s) {
     <path id="dome-crescent" d="M400 14a11 11 0 1 0 0 22 8.6 8.6 0 1 1 0-22z" fill="url(#goldA)"/>`}
   </g>
 
-  <g id="minaret-right">
+  ${minarets >= 1 ? `<g id="minaret-right">
     ${WORLD_PARTS.minaret
       ? `<image href="${WORLD_PARTS.minaret}" x="${(596 - mW / 2).toFixed(1)}" y="${mTop}" width="${mW}" height="${minaretH}" preserveAspectRatio="xMidYMax meet"/>`
       : `<rect x="580" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
     <path d="M 575 ${mTop} L 596 ${mTop - 42} L 617 ${mTop} Z" fill="url(#domeA)"/>`}
-  </g>
-  <g id="minaret-left">
+  </g>` : ''}
+  ${minarets >= 2 ? `<g id="minaret-left">
     ${WORLD_PARTS.minaret
       ? `<image href="${WORLD_PARTS.minaret}" x="${(204 - mW / 2).toFixed(1)}" y="${mTop}" width="${mW}" height="${minaretH}" preserveAspectRatio="xMidYMax meet"/>`
       : `<rect x="188" y="${mTop}" width="32" height="${minaretH}" rx="3" fill="url(#stoneB)"/>
     <path d="M 183 ${mTop} L 204 ${mTop - 42} L 225 ${mTop} Z" fill="url(#domeA)"/>`}
-  </g>
+  </g>` : ''}
 
   ${lanterns(s)}
   ${s.khatm ? '<ellipse cx="400" cy="200" rx="260" ry="180" fill="url(#khatmLight)"/>' : ''}

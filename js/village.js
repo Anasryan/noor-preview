@@ -14,7 +14,7 @@ import { figureSvg } from './figure.js';
 import { figureImg, FIG_RATIO } from './figureimg.js';
 
 const PLATE = 'css/worlds/night-plate.webp';
-const H = 340;              // ارتفاع المشهد
+const H = 460;              // ارتفاع المشهد
 const PLATE_GROUND = 505;   // خط الأرض في صورة الخلفية (من ٩٠٠)
 const FIT_MAX = 6;          // لحد كام طفل المشهد بيوسعهم من غير سحب
 // لو الصور المرسومة مش موجودة، بنرجع للمتجه
@@ -46,14 +46,15 @@ export function villageHtml(rows, mode) {
   const vw = Math.min(Math.max(window.innerWidth || 360, 320), 900);
   // طول الطفل ما ينزلش عن ~62px (لوحة 190px). لو الأطفال مش لاقيين مساحة كفاية
   // بالعرض ده، القرية بتتسحب أفقيًا بـ152px لكل طفل بدل ما يتزنقوا ويصغّروا.
-  const MIN_CANVAS = 190, MIN_STEP = 80;
-  const fitStep = (vw - 60) / Math.max(1, n);
-  const scroll = n > FIT_MAX || fitStep < MIN_STEP;
-  const W = scroll ? n * 152 : vw;
+  // كل طفل له مسجد بمقاس مستواه، والمقاس ده هو اللي بيحدد المسافة بين الأطفال
+  const LEVEL_CANVAS = { 1: 400, 2: 430, 3: 460 };
+  const STEP = 250;
+  const W = Math.max(vw, n * STEP);
+  const scroll = W > vw + 1;
   // لو الصف زحمة، الحشو بيبقى بنص عرض فقاعة الاسم عشان أول وآخر اسم ما يتقصّوش
   const crowded = n > 4;
   const PAD = scroll ? 26 : (crowded ? 30 : Math.round(vw * 0.03));
-  const step = scroll ? 152 : (W - PAD * 2) / n;
+  const step = W / Math.max(1, n);
   // الخلفية بتتغطى على المشهد (cover) فخط الأرض بيتحسب من التغطية نفسها
   const scale = Math.max(W / 1600, H / 900);
   const plateTop = (H - 900 * scale) / 2;
@@ -63,7 +64,8 @@ export function villageHtml(rows, mode) {
   const plots = rows.map((r, i) => {
     const st = hidden ? NEUTRAL : r.w;
     const grow = hidden ? 0 : Math.min(1, (r.w.surahs * 4 + (r.w.recitations + r.w.reviews) * 1.6) / 80);
-    const canvas = Math.min(scroll ? MIN_CANVAS : 400, Math.max(MIN_CANVAS, step * (hidden ? 1.15 : (1.05 + 0.95 * grow))));
+    const lvl = hidden ? 1 : (r.place === 1 ? 3 : r.place === 2 ? 2 : 1);
+    const canvas = LEVEL_CANVAS[lvl];
     const cx = W - PAD - i * step - step / 2;
     const top = GROUND - canvas / 2;
     const ph = canvas * 0.625;
@@ -80,9 +82,8 @@ export function villageHtml(rows, mode) {
     // الطفل بمقاس مقروء عند ١× (٧٠–٨٥px)، والقبة بتكبر معاه فيبقى واقف قدام
     // العمارة مش جنبها. المقاس مربوط بحجم القبة المعروضة عشان يفضل ثابت مهما
     // كان عدد الأطفال أو السحب.
-    const svgH = canvas * (500 / 800);
-    const domeH = svgH * (190 / 500) * (1 + Math.min(0.22, st.surahs * 0.006));
-    const fh = Math.round(Math.max(70, Math.min(85, domeH * 1.62)));
+    // طول الطفل ثابت لكل الأطفال (مفيش طفل أكبر من طفل)، وأصغر من قبة مسجده
+    const fh = 76;
     const fw = Math.round(fh * FIG_RATIO);
     // فقاعة الاسم بتتحرك مع طول الطفل، مش مقاس ثابت
     // فقاعة الاسم بتتقاس من طول الطفل نفسه (نسبة ثابتة)، عشان ما تبقاش أكبر منه في الصفوف الزحمة
@@ -91,10 +92,10 @@ export function villageHtml(rows, mode) {
     // رجلين الطفل تحت قاعدة الحيطة، في المقدمة: خط الأرض بتاعه أوطى من قاعدة المسجد
     const plotBottom = top + canvas * 0.625;
     const kidGround = Math.min(H - 4, Math.round(plotBottom + 12));
-    const figX = cx + canvas * 0.26;
+    const figX = cx + canvas * 0.13;
     const kx = Math.min(W - kw / 2 - 2, Math.max(kw / 2 + 2, figX));
     return '<div class="v-plot' + (lead ? ' lead' : '') + '" data-id="' + r.c.id + '" style="left:' + Math.round(cx - canvas / 2) + 'px;top:' + Math.round(top) + 'px;width:' + Math.round(canvas) + 'px">' +
-        mosqueSvg(st) +
+        mosqueSvg(st, lvl) +
       '</div>' +
       '<div class="v-kid" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(kx) + 'px;top:' + Math.round(kidGround - fh - 2) + 'px;width:' + kw + 'px;gap:' + Math.max(1, Math.round(fs * 0.35)) + 'px">' +
         '<span class="v-name" style="font-size:' + fs + 'px;padding:' + Math.max(0, Math.round(fs * 0.10)) + 'px ' + Math.round(fs * 0.42) + 'px;border-radius:' + Math.round(fs * 1.0) + 'px">' +
@@ -102,7 +103,9 @@ export function villageHtml(rows, mode) {
       '</div>' +
       '<div class="v-figwrap" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(kidGround - fh) + 'px;width:' + fw + 'px;height:' + fh + 'px">' +
         (FIG_FALLBACK ? figureSvg(r.c.gender === 'girl' ? 'girl' : 'boy', fw, esc(r.c.id)) : figureImg(r.c, fh)) +
-      '</div>';
+      '</div>' +
+      // هدف اللمس: الطفل + فقاعته = هدف واحد ٤٤×٤٤ على الأقل (قاعدة ui-ux-pro-max)
+      '<div class="v-hit" data-id="' + esc(r.c.id) + '" style="left:' + Math.round(figX) + 'px;top:' + Math.round(kidGround - fh - Math.max(44, fh + 24)) + 'px;width:' + Math.max(44, fw + 18) + 'px;height:' + Math.max(44, fh + 24) + 'px"></div>';
   }).join('');
 
   return '<div class="v-wrap">' +
